@@ -9,7 +9,6 @@
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
-
 gtag('config', 'G-3KDZVB15RL');
 </script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/oswald/500.css">
@@ -18,7 +17,7 @@ gtag('config', 'G-3KDZVB15RL');
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/600.css">
 <style>
 /* ============================================================
-   ПОДВАЛ-9 v1.2 · сложность + Потап + золотая батарея
+   ПОДВАЛ-9 v2.0 · МЕТА-ПРОГРЕССИЯ · ШКАФЫ · ЛОВУШКИ · ИСПЫТАНИЕ ДНЯ
    ============================================================ */
 *{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#000;touch-action:none;overscroll-behavior:none;-webkit-text-size-adjust:100%}
@@ -27,7 +26,6 @@ canvas#gameCanvas{position:fixed;inset:0;display:block;transition:filter 1.2s ea
 canvas#gameCanvas.insane1{filter:contrast(1.12) saturate(.8) brightness(.96)}
 canvas#gameCanvas.insane2{filter:contrast(1.25) saturate(.6) brightness(.9) hue-rotate(-8deg)}
 
-/* ---------- Оверлеи атмосферы ---------- */
 .ovl{position:fixed;inset:0;pointer-events:none}
 #vignette{background:radial-gradient(ellipse at center,transparent 42%,rgba(0,0,0,.55) 78%,rgba(0,0,0,.92) 100%);z-index:5}
 #vignette.pulse{animation:vpulse 1.6s ease-in-out infinite}
@@ -38,14 +36,23 @@ canvas#gameCanvas.insane2{filter:contrast(1.25) saturate(.6) brightness(.9) hue-
 #staticFx{z-index:8;opacity:0;mix-blend-mode:screen;transition:opacity .25s}
 #redFlash{z-index:9;background:radial-gradient(ellipse at center,rgba(160,10,10,.55),rgba(80,0,0,.85));opacity:0;transition:opacity .15s}
 
+/* ---------- Экран в шкафу ---------- */
+#lockerFx{position:fixed;inset:0;z-index:11;pointer-events:none;display:none;align-items:flex-end;justify-content:center;
+ background:repeating-linear-gradient(90deg,rgba(0,0,0,.9) 0 42px,rgba(18,20,24,.12) 42px 60px),
+ linear-gradient(180deg,rgba(0,0,0,.85),transparent 22%,transparent 78%,rgba(0,0,0,.88))}
+#lockerFx .lkHint{margin-bottom:18%;font-size:12px;letter-spacing:4px;color:rgba(220,210,190,.7);text-shadow:0 0 8px #000}
+
 /* ---------- HUD ---------- */
 #hud{position:fixed;inset:0;pointer-events:none;z-index:10}
 #crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px}
 #crosshair .chDot{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(255,255,255,.65)}
 #crosshair .chRing{position:absolute;inset:0;border:1px solid rgba(255,255,255,.22);border-radius:50%;transition:all .15s}
 #crosshair.active .chRing{border-color:rgba(255,214,120,.9);transform:scale(1.25);box-shadow:0 0 12px rgba(255,200,100,.35)}
-#timer{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:15px;letter-spacing:3px;color:rgba(216,210,192,.75);text-shadow:0 0 8px #000;text-align:center}
+#timer{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:15px;letter-spacing:3px;color:rgba(216,210,192,.75);text-shadow:0 0 8px #000;text-align:center}
 #diffLabel{font-size:9px;letter-spacing:4px;color:#8a4038;margin-top:2px}
+#compass{position:absolute;top:50px;left:50%;transform:translateX(-50%);width:210px;height:20px;overflow:hidden;font-size:12px;color:rgba(216,210,192,.6);text-shadow:0 0 6px #000}
+#compass span{position:absolute;top:0;transform:translateX(-50%)}
+#compass .caret{position:absolute;left:50%;top:14px;transform:translateX(-50%);color:#c8452f;font-size:8px}
 #minimapWrap{position:absolute;top:14px;right:14px;text-align:center}
 #minimap{width:165px;height:165px;background:rgba(4,5,7,.72);border:1px solid rgba(120,130,140,.35);box-shadow:0 0 18px rgba(0,0,0,.8)}
 .mmLabel{font-size:9px;letter-spacing:3px;color:rgba(160,170,180,.6);margin-top:4px}
@@ -64,11 +71,13 @@ canvas#gameCanvas.insane2{filter:contrast(1.25) saturate(.6) brightness(.9) hue-
 #objective{position:absolute;left:20px;bottom:118px;font-size:12px;letter-spacing:2px;color:rgba(220,210,190,.85);text-shadow:0 0 10px #000}
 #objective .accent{color:#c8452f}
 #bearBadge{position:absolute;left:20px;top:16px;font-size:11px;letter-spacing:2px;color:#c89a6a;text-shadow:0 0 8px #000;display:none}
+#windBadge{position:absolute;left:20px;top:34px;font-size:11px;letter-spacing:2px;color:#6aa4b8;text-shadow:0 0 8px #000;display:none}
 #prompt{position:absolute;left:50%;bottom:17%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(5,6,8,.72);border:1px solid rgba(200,190,170,.25);padding:8px 16px;font-size:13px;letter-spacing:1px}
 #prompt .key{display:inline-block;min-width:24px;height:24px;line-height:22px;text-align:center;border:1px solid #c8452f;color:#e8b0a0;font-weight:600;background:rgba(160,30,20,.2)}
-#toasts{position:absolute;top:11%;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;width:min(680px,90vw)}
+#toasts{position:absolute;top:13%;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;width:min(680px,90vw)}
 .toast{background:rgba(4,5,7,.78);border-left:2px solid #a11212;padding:8px 18px;font-size:13px;letter-spacing:1px;color:#cfc8b8;animation:toastIn .35s ease;text-shadow:0 0 6px #000;text-align:center}
 .toast.bear{border-left-color:#c89a6a;color:#e0c8a8}
+.toast.ach{border-left-color:#e0b83a;color:#ffe9a8}
 .toast.out{opacity:0;transition:opacity .6s}
 @keyframes toastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 
@@ -93,70 +102,100 @@ canvas#gameCanvas.insane2{filter:contrast(1.25) saturate(.6) brightness(.9) hue-
 #noteText{white-space:pre-wrap;min-height:170px}
 .noteHint{position:absolute;right:16px;bottom:10px;font-size:10px;letter-spacing:2px;color:#5a4a35}
 
-/* ---------- Скример ---------- */
 #jumpscare{position:fixed;inset:0;z-index:40;background:#000}
 #jumpscare img{width:100%;height:100%;object-fit:cover;animation:jumpAnim 1.5s ease-in forwards}
 @keyframes jumpAnim{0%{transform:scale(.65);filter:brightness(2)}10%{transform:scale(1.05) translate(-14px,8px)}20%{transform:scale(1.02) translate(12px,-10px)}30%{transform:scale(1.08) translate(-10px,-6px)}45%{transform:scale(1.12) translate(8px,10px)}60%{transform:scale(1.16) translate(-6px,4px)}100%{transform:scale(1.28);filter:brightness(.7)}}
 
-/* ---------- Экраны ---------- */
+/* ---------- Экраны / меню ---------- */
 .screen{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(2,3,4,.82);backdrop-filter:blur(3px);overflow:auto}
 #menu{background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.92) 80%),url('https://image.qwenlm.ai/public_source/2c10937e-dd04-4f5e-880d-b337e23257fa/1de024272-69e8-4f25-b23c-4b2286dd98af.png') center/cover no-repeat;backdrop-filter:none}
-.menuInner{display:flex;flex-direction:column;align-items:center;gap:18px;max-width:820px;padding:22px;text-align:center;max-height:100vh;overflow:auto}
-h1{font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(44px,9vw,92px);letter-spacing:12px;color:#d8d2c0;text-shadow:0 0 30px rgba(161,18,18,.65),0 4px 0 #1a0505;animation:titleGlitch 4s infinite}
+.menuInner{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:860px;width:100%;padding:20px;text-align:center;max-height:100vh;overflow:auto}
+#pointsBadge{position:absolute;top:14px;right:18px;font-size:14px;letter-spacing:2px;color:#e0b83a;text-shadow:0 0 12px rgba(224,184,58,.45)}
+h1{font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(40px,8vw,88px);letter-spacing:12px;color:#d8d2c0;text-shadow:0 0 30px rgba(161,18,18,.65),0 4px 0 #1a0505;animation:titleGlitch 4s infinite}
 @keyframes titleGlitch{0%,92%,100%{transform:none;opacity:1}93%{transform:translateX(-3px) skewX(-4deg);opacity:.75}94%{transform:translateX(3px);opacity:.9}95%{transform:none;opacity:1}97%{transform:translateX(-2px) skewX(3deg);opacity:.8}}
-.subtitle{font-size:12px;letter-spacing:6px;color:#8a4038;margin-top:-8px}
-.story{font-size:13px;line-height:1.75;color:rgba(200,195,180,.75);max-width:600px}
-.menuBtns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
-button{font-family:'Oswald',sans-serif;font-weight:500;font-size:15px;letter-spacing:3px;color:#d8d2c0;background:rgba(10,8,8,.6);border:1px solid #5a1a1a;padding:13px 34px;cursor:pointer;transition:all .2s;text-transform:uppercase;touch-action:manipulation}
+.subtitle{font-size:12px;letter-spacing:6px;color:#8a4038;margin-top:-6px}
+.story{font-size:12px;line-height:1.7;color:rgba(200,195,180,.72);max-width:640px}
+.menuBtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+button{font-family:'Oswald',sans-serif;font-weight:500;font-size:15px;letter-spacing:3px;color:#d8d2c0;background:rgba(10,8,8,.6);border:1px solid #5a1a1a;padding:13px 30px;cursor:pointer;transition:all .2s;text-transform:uppercase;touch-action:manipulation}
 button:hover{background:rgba(120,15,15,.35);border-color:#a11212;box-shadow:0 0 22px rgba(161,18,18,.45);color:#fff}
-#howto{background:rgba(5,6,8,.7);border:1px solid rgba(160,150,130,.2);padding:16px 26px;font-size:12px;line-height:2;letter-spacing:1px;text-align:left;color:rgba(210,205,190,.85)}
+button.goldBtn{border-color:#8a6a1f;color:#ffe9a8}
+button.goldBtn:hover{background:rgba(150,110,20,.25);border-color:#e0b83a;box-shadow:0 0 22px rgba(224,184,58,.35)}
+#howto{background:rgba(5,6,8,.7);border:1px solid rgba(160,150,130,.2);padding:14px 22px;font-size:12px;line-height:1.9;letter-spacing:1px;text-align:left;color:rgba(210,205,190,.85)}
 #howto b{color:#c8452f}
-#settings{display:flex;gap:22px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:11px;letter-spacing:2px;color:rgba(200,195,180,.7)}
+#settings{display:flex;gap:20px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:11px;letter-spacing:2px;color:rgba(200,195,180,.7)}
 #settings label{display:flex;align-items:center;gap:10px}
-input[type=range]{-webkit-appearance:none;width:130px;height:3px;background:#3a2a2a;outline:none}
+input[type=range]{-webkit-appearance:none;width:120px;height:3px;background:#3a2a2a;outline:none}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;background:#a11212;cursor:pointer;border-radius:2px}
 input[type=checkbox]{accent-color:#a11212;width:16px;height:16px}
 .menuFoot{font-size:10px;letter-spacing:3px;color:rgba(140,135,125,.5)}
-h2.big{font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(34px,6vw,64px);letter-spacing:8px;text-align:center}
+h2.big{font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(32px,6vw,60px);letter-spacing:8px;text-align:center}
 #deathScreen h2.big{color:#a11212;text-shadow:0 0 40px rgba(161,18,18,.8)}
 #winScreen h2.big{color:#7fb069;text-shadow:0 0 40px rgba(127,176,105,.6)}
-.stats{font-size:14px;letter-spacing:2px;color:rgba(210,205,190,.8);line-height:2;text-align:center}
+.stats{font-size:13px;letter-spacing:2px;color:rgba(210,205,190,.8);line-height:2;text-align:center}
 .hidden{display:none !important}
-.col{display:flex;flex-direction:column;gap:18px;align-items:center;padding:20px}
+.col{display:flex;flex-direction:column;gap:16px;align-items:center;padding:20px}
 
-/* ---------- Выбор сложности ---------- */
-#diffSel{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-.diffCard{width:200px;padding:14px 14px 12px;border:1px solid rgba(160,150,130,.25);background:rgba(6,7,9,.65);cursor:pointer;transition:all .2s;text-align:center}
+/* ---------- Вкладки меню ---------- */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.tabBtn{padding:9px 20px;font-size:13px;border-color:#333}
+.tabBtn.sel{border-color:#a11212;background:rgba(120,15,15,.3);color:#fff}
+.tabPanel{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+
+/* ---------- Сложности ---------- */
+#diffSel{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.diffCard{width:178px;padding:12px 10px 10px;border:1px solid rgba(160,150,130,.25);background:rgba(6,7,9,.65);cursor:pointer;transition:all .2s;text-align:center}
 .diffCard:hover{border-color:rgba(200,180,160,.5)}
 .diffCard.sel{border-color:#a11212;background:rgba(90,10,10,.28);box-shadow:0 0 22px rgba(161,18,18,.35)}
-.diffCard .dName{font-family:'Oswald',sans-serif;font-weight:700;font-size:17px;letter-spacing:4px;margin-bottom:6px}
+.diffCard.locked{opacity:.55}
+.diffCard .dName{font-family:'Oswald',sans-serif;font-weight:700;font-size:15px;letter-spacing:3px;margin-bottom:5px}
 .diffCard[data-d="easy"] .dName{color:#7fb069}
 .diffCard[data-d="normal"] .dName{color:#e0b83a}
 .diffCard[data-d="hardcore"] .dName{color:#d03030;text-shadow:0 0 12px rgba(208,48,48,.7)}
-.diffCard .dDesc{font-size:10px;line-height:1.6;letter-spacing:.5px;color:rgba(200,195,180,.65)}
-#globalStats{font-size:10px;letter-spacing:3px;color:rgba(180,150,140,.65);border-top:1px solid rgba(120,100,90,.2);padding-top:10px}
+.diffCard[data-d="nightmare"] .dName{color:#b04aff;text-shadow:0 0 12px rgba(176,74,255,.7)}
+.diffCard .dDesc{font-size:9px;line-height:1.5;letter-spacing:.3px;color:rgba(200,195,180,.6)}
 
-/* ---------- Адаптив ---------- */
+/* ---------- Магазин улучшений ---------- */
+#shopList{display:flex;flex-direction:column;gap:8px;width:min(640px,94vw)}
+.upCard{display:flex;align-items:center;gap:12px;background:rgba(6,7,9,.72);border:1px solid rgba(160,150,130,.22);padding:10px 14px}
+.upIcon{font-size:22px;width:30px}
+.upInfo{flex:1;text-align:left}
+.upName{font-family:'Oswald',sans-serif;letter-spacing:2px;font-size:13px}
+.upLvl{color:#e0b83a;font-size:10px;letter-spacing:2px}
+.upDesc{font-size:10px;color:rgba(200,195,180,.6);margin-top:3px;line-height:1.5}
+.upBuy{padding:8px 14px;font-size:11px;letter-spacing:1px;white-space:nowrap}
+.upBuy.cant{opacity:.4}
+
+/* ---------- Достижения ---------- */
+#achList{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;width:min(780px,94vw)}
+.achCard{background:rgba(6,7,9,.72);border:1px solid rgba(120,110,100,.2);padding:10px 12px;text-align:left;opacity:.42;transition:all .3s}
+.achCard.ok{opacity:1;border-color:#8a6a1f;box-shadow:0 0 14px rgba(224,184,58,.15)}
+.achName{font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:2px}
+.achDesc{font-size:9px;color:rgba(200,195,180,.62);margin-top:3px;line-height:1.5}
+#globalStats{font-size:10px;letter-spacing:3px;color:rgba(180,150,140,.7);border-top:1px solid rgba(120,100,90,.2);padding-top:10px;width:min(780px,94vw)}
+#dailyInfo{font-size:10px;letter-spacing:2px;color:rgba(200,180,140,.6)}
+
 @media (max-width:700px){
   #leftBars{width:150px;left:12px;bottom:calc(86px + env(safe-area-inset-bottom))}
   #objective{left:12px;bottom:calc(172px + env(safe-area-inset-bottom));font-size:11px}
   #minimap{width:104px;height:104px}
-  #timer{font-size:12px;top:8px}
+  #timer{font-size:12px;top:6px}
+  #compass{top:42px;width:170px}
   #prompt{bottom:24%;font-size:12px;padding:6px 12px}
   .toast{font-size:11px;padding:6px 12px}
-  .story{font-size:11px;line-height:1.55}
-  #howto{font-size:11px;line-height:1.9;padding:12px 16px}
+  .story{font-size:10px;line-height:1.5}
+  #howto{font-size:10px;line-height:1.8;padding:10px 14px}
   #notePaper{font-size:13px;padding:20px 22px;line-height:1.6}
-  .stats{font-size:12px}
-  .diffCard{width:31%;min-width:104px;padding:10px 8px}
-  .diffCard .dName{font-size:13px;letter-spacing:2px}
+  .stats{font-size:11px}
+  .diffCard{width:23%;min-width:96px;padding:8px 6px}
   .diffCard .dDesc{display:none}
   #bearBadge{top:auto;bottom:calc(200px + env(safe-area-inset-bottom));font-size:10px}
+  #windBadge{top:auto;bottom:calc(216px + env(safe-area-inset-bottom));font-size:10px}
+  #pointsBadge{font-size:11px;top:8px;right:10px}
 }
 @media (max-height:480px){
   .story{display:none}
   h1{letter-spacing:8px}
-  .menuInner{gap:10px}
+  .menuInner{gap:8px}
   #minimap{width:84px;height:84px}
   #leftBars{bottom:calc(80px + env(safe-area-inset-bottom))}
 }
@@ -166,18 +205,20 @@ h2.big{font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(34px,6vw,
 
 <canvas id="gameCanvas"></canvas>
 
-<!-- Атмосферные оверлеи -->
 <div id="vignette" class="ovl"></div>
 <div id="scanlines" class="ovl"></div>
 <div id="grain" class="ovl"></div>
 <div id="staticFx" class="ovl"></div>
 <div id="redFlash" class="ovl"></div>
 
-<!-- HUD -->
+<div id="lockerFx"><div class="lkHint">ВЫ В ШКАФУ · [E] — ВЫЙТИ · ДЫШИТЕ ТИХО</div></div>
+
 <div id="hud" class="hidden">
   <div id="crosshair"><div class="chRing"></div><div class="chDot"></div></div>
   <div id="timer">00:00<div id="diffLabel">НОРМАЛЬНЫЙ</div></div>
+  <div id="compass"><div class="caret">▲</div></div>
   <div id="bearBadge">🧸 ПОТАП С ВАМИ</div>
+  <div id="windBadge">💨 ВТОРОЕ ДЫХАНИЕ ГОТОВО</div>
   <div id="minimapWrap"><canvas id="minimap" width="165" height="165"></canvas><div class="mmLabel">СХЕМА ЭТАЖА ‑9</div></div>
   <div id="objective">ЗАПИСКИ: <span class="accent">0/8</span></div>
   <div id="leftBars">
@@ -188,7 +229,6 @@ h2.big{font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(34px,6vw,
   <div id="prompt" class="hidden"><span class="key">E</span><span id="promptText"></span></div>
   <div id="toasts"></div>
 
-  <!-- Сенсорное управление -->
   <div id="touchUI">
     <div id="btnPauseT" class="tbtn">❚❚</div>
     <div id="joyBase"><div id="joyThumb"></div></div>
@@ -202,7 +242,6 @@ h2.big{font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(34px,6vw,
   </div>
 </div>
 
-<!-- Записка -->
 <div id="noteOverlay" class="hidden">
   <div id="notePaper">
     <div id="noteTitle"></div>
@@ -211,46 +250,59 @@ h2.big{font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(34px,6vw,
   </div>
 </div>
 
-<!-- Скример -->
 <div id="jumpscare" class="hidden"><img id="jumpImg" src="https://image.qwenlm.ai/public_source/2c10937e-dd04-4f5e-880d-b337e23257fa/169f19e55-bfff-4dee-9748-5ed18492b2f1.png" alt=""></div>
 
 <!-- ГЛАВНОЕ МЕНЮ -->
 <div id="menu" class="screen">
   <div class="menuInner">
+    <div id="pointsBadge">✦ 0</div>
     <div><h1>ПОДВАЛ‑9</h1><div class="subtitle">ОБЪЕКТ «ЗАРЯ» • УРОВЕНЬ ‑9</div></div>
-    <p class="story">1987 год. Буровая станция «Заря» замолчала за одну ночь. Внизу остался разорванный доклад смотрителя — восемь страниц в тёмных коридорах. Соберите их все: только полная история откроет дверь наверх. Оно просыпается от шума… и идёт на свет. Говорят, где-то там до сих пор сидит плюшевый Потап. Он помнит, откуда приходит тьма.</p>
+    <p class="story">1987 год. Станция «Заря» замолчала за одну ночь. Восемь страниц доклада смотрителя разбросаны по тёмным коридорам. Соберите полную историю — и дверь наверх откроется. Прячьтесь в шкафах, не трогайте растяжки с банками, найдите плюшевого Потапа — он шепчет, откуда приходит тьма. Зарабатывайте очки, покупайте улучшения, проходите Испытание дня.</p>
 
-    <div id="diffSel">
-      <div class="diffCard" data-d="easy">
-        <div class="dName">ЛЁГКИЙ</div>
-        <div class="dDesc">10 батареек. Оно медленное и почти слепое. Для первого спуска.</div>
-      </div>
-      <div class="diffCard sel" data-d="normal">
-        <div class="dName">НОРМАЛЬНЫЙ</div>
-        <div class="dDesc">8 батареек. Оно проснётся через 45 секунд. Честная сделка.</div>
-      </div>
-      <div class="diffCard" data-d="hardcore">
-        <div class="dName">ХАРДКОР</div>
-        <div class="dDesc">4 батарейки. Оно УЖЕ проснулось. Быстрее. Зорче. Красные глаза.</div>
-      </div>
+    <div class="tabs">
+      <button class="tabBtn sel" data-tab="play">ИГРАТЬ</button>
+      <button class="tabBtn" data-tab="shop">УЛУЧШЕНИЯ</button>
+      <button class="tabBtn" data-tab="ach">ДОСТИЖЕНИЯ</button>
     </div>
 
-    <div class="menuBtns">
-      <button id="btnStart">НАЧАТЬ СПУСК</button>
-      <button id="btnHow">КАК ИГРАТЬ</button>
+    <!-- ВКЛАДКА: ИГРАТЬ -->
+    <div id="tabPlay" class="tabPanel">
+      <div id="diffSel">
+        <div class="diffCard" data-d="easy"><div class="dName">ЛЁГКИЙ</div><div class="dDesc">10 батареек. Оно медленное и почти слепое.</div></div>
+        <div class="diffCard sel" data-d="normal"><div class="dName">НОРМАЛЬНЫЙ</div><div class="dDesc">8 батареек. Оно проснётся через 45 секунд.</div></div>
+        <div class="diffCard" data-d="hardcore"><div class="dName">ХАРДКОР</div><div class="dDesc">4 батарейки. Оно УЖЕ проснулось. Красные глаза.</div></div>
+        <div class="diffCard locked" data-d="nightmare"><div class="dName">🔒 КОШМАР</div><div class="dDesc">Сбегите на Хардкоре, чтобы открыть.</div></div>
+      </div>
+      <div class="menuBtns">
+        <button id="btnStart">НАЧАТЬ СПУСК</button>
+        <button id="btnDaily" class="goldBtn">ИСПЫТАНИЕ ДНЯ</button>
+        <button id="btnHow">КАК ИГРАТЬ</button>
+      </div>
+      <div id="dailyInfo"></div>
+      <div id="howto" class="hidden"></div>
+      <div id="settings">
+        <label>ЧУВСТВИТЕЛЬНОСТЬ <input type="range" id="sensRange" min="0.3" max="2.5" step="0.1" value="1"><span id="sensVal">1.0</span></label>
+        <label>ГРОМКОСТЬ <input type="range" id="volRange" min="0" max="1" step="0.05" value="0.75"><span id="volVal">75%</span></label>
+        <label><input type="checkbox" id="shadowsChk" checked> ТЕНИ</label>
+      </div>
     </div>
-    <div id="howto" class="hidden"></div>
-    <div id="settings">
-      <label>ЧУВСТВИТЕЛЬНОСТЬ <input type="range" id="sensRange" min="0.3" max="2.5" step="0.1" value="1"><span id="sensVal">1.0</span></label>
-      <label>ГРОМКОСТЬ <input type="range" id="volRange" min="0" max="1" step="0.05" value="0.75"><span id="volVal">75%</span></label>
-      <label><input type="checkbox" id="shadowsChk" checked> ТЕНИ</label>
+
+    <!-- ВКЛАДКА: УЛУЧШЕНИЯ -->
+    <div id="tabShop" class="tabPanel hidden">
+      <div style="font-size:11px;letter-spacing:2px;color:rgba(200,195,180,.6)">ОЧКИ ЗА ЗАБЕГИ: СТРАНИЦЫ, БАТАРЕЙКИ, ПОБЕГИ, ДОСТИЖЕНИЯ.<br>УЛУЧШЕНИЯ ДЕЙСТВУЮТ ВСЕГДА.</div>
+      <div id="shopList"></div>
     </div>
-    <div id="globalStats"></div>
-    <div class="menuFoot">ИГРАЙТЕ В НАУШНИКАХ • WEBGL • v1.2</div>
+
+    <!-- ВКЛАДКА: ДОСТИЖЕНИЯ -->
+    <div id="tabAch" class="tabPanel hidden">
+      <div id="achList"></div>
+      <div id="globalStats"></div>
+    </div>
+
+    <div class="menuFoot">ИГРАЙТЕ В НАУШНИКАХ • WEBGL • v2.0</div>
   </div>
 </div>
 
-<!-- ПАУЗА -->
 <div id="pauseScreen" class="screen hidden">
   <div class="col">
     <h2 class="big" style="color:#d8d2c0">ПАУЗА</h2>
@@ -263,7 +315,6 @@ h2.big{font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(34px,6vw,
   </div>
 </div>
 
-<!-- СМЕРТЬ -->
 <div id="deathScreen" class="screen hidden">
   <div class="col">
     <h2 class="big">ОНО НАШЛО ТЕБЯ</h2>
@@ -275,7 +326,6 @@ h2.big{font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(34px,6vw,
   </div>
 </div>
 
-<!-- ПОБЕДА -->
 <div id="winScreen" class="screen hidden">
   <div class="col">
     <h2 class="big">ВЫ ВЫБРАЛИСЬ</h2>
@@ -291,7 +341,11 @@ h2.big{font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(34px,6vw,
 <script>
 'use strict';
 /* ================================================================
-   ПОДВАЛ‑9 v1.2 · сложность · Потап · золотая батарея · статистика
+   ПОДВАЛ‑9 v2.0
+   Новое: очки и магазин улучшений, 12 достижений, испытание дня
+   (сид‑карта), шкафы‑укрытия, шумовые растяжки, компас, рычание
+   монстра в погоне, лопание ламп, болтовня Потапа, режим КОШМАР,
+   «Второе дыхание» — шанс вырваться из лап.
    ================================================================ */
 
 /* ---------------- УТИЛИТЫ ---------------- */
@@ -303,69 +357,161 @@ const dist2 = (x1,z1,x2,z2)=>Math.hypot(x2-x1,z2-z1);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function fmtTime(s){s=Math.floor(s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
 function lerpAngle(a,b,t){let d=b-a;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return a+d*t;}
-function stat(k){ try{return parseInt(localStorage.getItem('basement9_'+k)||'0',10);}catch(e){return 0;} }
-function setStat(k,v){ try{localStorage.setItem('basement9_'+k,String(v));}catch(e){} }
-function addStat(k){ setStat(k,stat(k)+1); }
+function wrapAngle(a){while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;return a;}
+
+/* сид‑рандом для Испытания дня */
+function seedFromStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 
 const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 if(isTouch) document.documentElement.classList.add('touch');
 
 const CFG={
-  GRID:isTouch?25:33, CELL:4, WALL_H:3.6,
-  PAGES:8,
+  GRID:isTouch?25:33, CELL:4, WALL_H:3.6, PAGES:8,
   PLAYER_R:0.32, EYE:1.62, CROUCH_EYE:1.08,
   WALK:3.2, RUN:5.4, CROUCH:1.7
 };
 const SETTINGS={sensitivity:1.0, volume:0.75, shadows:!isTouch};
 
+/* ================================================================
+   СОХРАНЕНИЕ · ОЧКИ · УЛУЧШЕНИЯ · ДОСТИЖЕНИЯ
+   ================================================================ */
+const DEFAULT_SAVE={points:0,runs:0,deaths:0,wins:0,best:0,hcWins:0,nmWins:0,
+  dailyDate:'',dailyDone:false,
+  up:{bat:0,run:0,mind:0,beam:0,bear:0,wind:0},ach:{}};
+function loadSave(){
+  try{
+    const s=JSON.parse(localStorage.getItem('basement9_v2'));
+    if(s) return Object.assign({},JSON.parse(JSON.stringify(DEFAULT_SAVE)),s,
+      {up:Object.assign({},DEFAULT_SAVE.up,s.up||{}),ach:s.ach||{}});
+  }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+}
+let SAVE=loadSave();
+function persist(){ try{localStorage.setItem('basement9_v2',JSON.stringify(SAVE));}catch(e){} }
+
+let runPointsEarned=0;
+function addPoints(n){
+  SAVE.points+=n; runPointsEarned+=n;
+  if(SAVE.points>=1000) unlockAch('rich');
+  persist(); refreshPointsUI();
+}
+
+const UPGRADES=[
+  {id:'bat', name:'ЁМКИЙ АККУМУЛЯТОР',icon:'🔋',max:3,cost:[60,120,240], desc:'Стартовый заряд фонаря +25% за уровень.'},
+  {id:'run', name:'БЕГУН',            icon:'🏃',max:3,cost:[50,110,220], desc:'Выносливость тратится на 15% медленнее за уровень.'},
+  {id:'mind',name:'КРЕПКИЙ РАССУДОК', icon:'🧠',max:3,cost:[50,110,220], desc:'Рассудок тает на 15% медленнее за уровень.'},
+  {id:'beam',name:'ЯРКИЙ ЛУЧ',        icon:'🔦',max:2,cost:[90,200],     desc:'Дальность и яркость фонаря +12% за уровень.'},
+  {id:'bear',name:'АМУЛЕТ ПОТАПА',    icon:'🧸',max:1,cost:[150],        desc:'Потап шепчет подсказки почти вдвое чаще.'},
+  {id:'wind',name:'ВТОРОЕ ДЫХАНИЕ',   icon:'💨',max:1,cost:[400],        desc:'Один раз за забег вырваться из лап ОНО.'}
+];
+const ACHS=[
+  {id:'firstWin',icon:'🚪',name:'ПЕРВЫЙ ПОБЕГ', desc:'Сбегите из Подвала‑9 впервые.'},
+  {id:'allPages',icon:'📄',name:'ПОЛНАЯ ИСТОРИЯ',desc:'Соберите все 8 страниц и сбегите.'},
+  {id:'speed',   icon:'⏱', name:'СПРИНТЕР',     desc:'Побег быстрее 6 минут.'},
+  {id:'dark',    icon:'🌑',name:'ДЕТИ ТЬМЫ',    desc:'Побег, ни разу не включив фонарь.'},
+  {id:'quiet',   icon:'🤫',name:'ТИШЕ МЫШИ',    desc:'Побег без единого рывка бега.'},
+  {id:'potap',   icon:'🧸',name:'ДРУГ ПОТАПА',  desc:'Сбегите вместе с Потапом.'},
+  {id:'gold',    icon:'🔋',name:'ЗОЛОТОЙ ЗАПАС',desc:'Найдите золотую батарею.'},
+  {id:'hider',   icon:'🗄', name:'СИДЕЛЕЦ',      desc:'Прячьтесь в шкафах 3+ раза за один забег.'},
+  {id:'hc',      icon:'💀',name:'ЛЕГЕНДА',      desc:'Сбегите на Хардкоре.'},
+  {id:'veteran', icon:'🎖', name:'ВЕТЕРАН',      desc:'Начните 10 забегов.'},
+  {id:'daily',   icon:'📅',name:'ИСПЫТАНИЕ',    desc:'Пройдите Испытание дня.'},
+  {id:'rich',    icon:'💰',name:'СКУПЩИК',      desc:'Накопите 1000 очков.'}
+];
+function unlockAch(id){
+  if(SAVE.ach[id]) return;
+  SAVE.ach[id]=1; SAVE.points+=25; persist();
+  const a=ACHS.find(x=>x.id===id);
+  if(a) toast('🏆 ДОСТИЖЕНИЕ: '+a.name+' (+25 ✦)',5,'ach');
+  AudioSys.golden();
+  renderAch(); refreshPointsUI();
+}
+function refreshPointsUI(){ $('pointsBadge').textContent='✦ '+SAVE.points; }
+function renderShop(){
+  const el=$('shopList'); el.innerHTML='';
+  for(const u of UPGRADES){
+    const lvl=SAVE.up[u.id];
+    const maxed=lvl>=u.max;
+    const cost=maxed?0:u.cost[lvl];
+    const card=document.createElement('div'); card.className='upCard';
+    card.innerHTML='<div class="upIcon">'+u.icon+'</div><div class="upInfo"><div class="upName">'+u.name+
+      ' <span class="upLvl">'+'●'.repeat(lvl)+'○'.repeat(u.max-lvl)+'</span></div><div class="upDesc">'+u.desc+'</div></div>';
+    const btn=document.createElement('button'); btn.className='upBuy'+((maxed||SAVE.points<cost)?' cant':'');
+    btn.textContent=maxed?'МАКС':cost+' ✦';
+    btn.addEventListener('click',()=>{
+      if(lvl>=u.max||SAVE.points<cost){ AudioSys.click(); return; }
+      SAVE.points-=cost; SAVE.up[u.id]++; persist();
+      AudioSys.pickup(); renderShop(); refreshPointsUI();
+    });
+    card.appendChild(btn); el.appendChild(card);
+  }
+}
+function renderAch(){
+  const el=$('achList'); el.innerHTML='';
+  for(const a of ACHS){
+    const ok=!!SAVE.ach[a.id];
+    const d=document.createElement('div'); d.className='achCard'+(ok?' ok':'');
+    d.innerHTML='<div class="achName">'+a.icon+' '+a.name+(ok?' ✓':'')+'</div><div class="achDesc">'+a.desc+'</div>';
+    el.appendChild(d);
+  }
+  refreshGlobalStats();
+}
+function refreshGlobalStats(){
+  let s='ЗАБЕГОВ: '+SAVE.runs+' · СМЕРТЕЙ: '+SAVE.deaths+' · ПОБЕГОВ: '+SAVE.wins;
+  if(SAVE.best) s+=' · РЕКОРД: '+fmtTime(SAVE.best);
+  if(SAVE.hcWins) s+=' · ХАРДКОР: '+SAVE.hcWins;
+  if(SAVE.nmWins) s+=' · КОШМАР: '+SAVE.nmWins;
+  s+=' · ДОСТИЖЕНИЙ: '+Object.keys(SAVE.ach).length+'/'+ACHS.length;
+  $('globalStats').textContent=s;
+}
+
 /* ---------------- СЛОЖНОСТИ ---------------- */
 const DIFFS={
-  easy:{key:'easy',name:'ЛЁГКИЙ',
-    chaseBase:2.6,sight:0.7,speedMul:0.85,batteries:10,batteryDrain:0.75,
-    sanityMul:0.7,spawnTime:75,noiseSense:0.8,fog:0x010103,fogD:0.07,ambient:0.45,eyeColor:0xcfcfcf},
-  normal:{key:'normal',name:'НОРМАЛЬНЫЙ',
-    chaseBase:3.0,sight:1.0,speedMul:1.0,batteries:8,batteryDrain:1.05,
-    sanityMul:1.0,spawnTime:45,noiseSense:1.0,fog:0x010103,fogD:0.075,ambient:0.38,eyeColor:0xf5f5f5},
-  hardcore:{key:'hardcore',name:'ХАРДКОР',
-    chaseBase:3.5,sight:1.4,speedMul:1.15,batteries:4,batteryDrain:1.5,
-    sanityMul:1.8,spawnTime:8,noiseSense:1.3,fog:0x050102,fogD:0.085,ambient:0.26,eyeColor:0xff4040}
+  easy:{key:'easy',name:'ЛЁГКИЙ',chaseBase:2.6,sight:0.7,speedMul:0.85,batteries:10,batteryDrain:0.75,
+    sanityMul:0.7,spawnTime:75,noiseSense:0.8,fog:0x010103,fogD:0.07,ambient:0.45,eyeColor:0xcfcfcf,lockers:8,traps:2,mult:1},
+  normal:{key:'normal',name:'НОРМАЛЬНЫЙ',chaseBase:3.0,sight:1.0,speedMul:1.0,batteries:8,batteryDrain:1.05,
+    sanityMul:1.0,spawnTime:45,noiseSense:1.0,fog:0x010103,fogD:0.075,ambient:0.38,eyeColor:0xf5f5f5,lockers:6,traps:4,mult:1},
+  hardcore:{key:'hardcore',name:'ХАРДКОР',chaseBase:3.5,sight:1.4,speedMul:1.15,batteries:4,batteryDrain:1.5,
+    sanityMul:1.8,spawnTime:8,noiseSense:1.3,fog:0x050102,fogD:0.085,ambient:0.26,eyeColor:0xff4040,lockers:4,traps:6,mult:2},
+  nightmare:{key:'nightmare',name:'КОШМАР',chaseBase:3.9,sight:1.7,speedMul:1.3,batteries:2,batteryDrain:1.9,
+    sanityMul:2.4,spawnTime:0,noiseSense:1.6,fog:0x0a0004,fogD:0.095,ambient:0.18,eyeColor:0xff2020,lockers:3,traps:7,mult:3}
 };
 let DIFF=DIFFS.normal;
+let dailyMode=false, runSeed=null;
+const todayStr=()=>new Date().toISOString().slice(0,10);
+let runStats={flashUsed:false,ranUsed:false,hides:0};
+let secondWindUsed=false;
+let bearOwned=false, bearFP=null, bearWhisperT=0, bearIdleT=40;
+function maxBattery(){ return 100+SAVE.up.bat*25; }
+function batCap(){ return 150+SAVE.up.bat*25; }
 
 /* ---------------- СОСТОЯНИЕ ---------------- */
 let state='MENU';
 let gameTime=0, shakeMag=0, globalFlicker=0, hbT=0, eventT=20, hallT=6, exitMsgCd=0, jumpT=0, jumpShown=false;
-let currentInteract=null, sprintHeld=false;
-let bearOwned=false, bearFP=null, bearWhisperT=0;
+let currentInteract=null, nearLocker=null, sprintHeld=false;
 const keys={};
+let hiding=null; // {l, seen}
 
-/* ---------------- DOM ---------------- */
 const $=id=>document.getElementById(id);
 const dom={
   hud:$('hud'), timer:$('timer'), diffLabel:$('diffLabel'), batFill:$('batFill'), batPct:$('batPct'),
   stFill:$('stFill'), sanFill:$('sanFill'), objective:$('objective'), prompt:$('prompt'), promptText:$('promptText'),
   toasts:$('toasts'), noteOverlay:$('noteOverlay'), noteTitle:$('noteTitle'), noteText:$('noteText'),
   jumpscare:$('jumpscare'), redFlash:$('redFlash'), staticFx:$('staticFx'), vignette:$('vignette'),
-  grain:$('grain'), canvas:$('gameCanvas'), crosshair:$('crosshair'), bearBadge:$('bearBadge'),
+  grain:$('grain'), canvas:$('gameCanvas'), crosshair:$('crosshair'), bearBadge:$('bearBadge'), windBadge:$('windBadge'),
+  lockerFx:$('lockerFx'), compass:$('compass'),
   menu:$('menu'), pause:$('pauseScreen'), death:$('deathScreen'), win:$('winScreen'),
   deathStats:$('deathStats'), winStats:$('winStats'), minimap:$('minimap'),
   joyBase:$('joyBase'), joyThumb:$('joyThumb'), btnInteractT:$('btnInteractT'), btnCrouchT:$('btnCrouchT')
 };
 
 $('howto').innerHTML=isTouch
- ? '<b>Левая половина экрана</b> — джойстик движения<br><b>Правая половина</b> — осмотр (водите пальцем)<br><b>БЕГ</b> — удерживайте для рывка · <b>ТИХО</b> — красться<br><b>ФОН</b> — фонарь · <b>E</b> — взять / прочитать · <b>❚❚</b> — пауза<br><br>Найдите <b>Потапа</b> — плюшевый мишка шепчет, откуда идёт ОНО.<br>Золотая батарейка заряжает фонарь до 150%.<br>Лучше играть горизонтально и в наушниках.'
- : '<b>WASD / стрелки</b> — движение &nbsp;·&nbsp; <b>Мышь</b> — осмотр<br><b>SHIFT</b> — бег (шумно!) &nbsp;·&nbsp; <b>C</b> — красться &nbsp;·&nbsp; <b>F</b> — фонарь<br><b>E</b> — взаимодействие &nbsp;·&nbsp; <b>ESC</b> — пауза<br><br>Найдите <b>Потапа</b> — плюшевый мишка шепчет, откуда идёт ОНО.<br>Золотая батарейка заряжает фонарь до 150%.<br>Оно слышит каждый шаг. Идёт на свет.';
-
-function refreshGlobalStats(){
-  const d=stat('deaths'), w=stat('wins'), b=stat('best'), hw=stat('hcWins');
-  let s='СМЕРТЕЙ: '+d+' · ПОБЕГОВ: '+w+(b?' · РЕКОРД: '+fmtTime(b):'');
-  if(hw) s+=' · ХАРДКОР: '+hw;
-  $('globalStats').textContent=s;
-}
-refreshGlobalStats();
+ ? '<b>Левая половина экрана</b> — джойстик · <b>Правая</b> — осмотр<br><b>БЕГ</b> — рывок · <b>ТИХО</b> — красться · <b>ФОН</b> — фонарь · <b>E</b> — действие · <b>❚❚</b> — пауза<br><br><b>Шкафы</b> — прячьтесь, когда ОНО рядом (если оно не видело, как вы зашли).<br><b>Растяжки с банками</b> — не задевайте: шум приманит ЕГО.<br><b>Потап</b> шепчет направление на ОНО. <b>Золотая батарея</b> — заряд до максимума.<br>Играйте горизонтально и в наушниках.'
+ : '<b>WASD</b> — движение · <b>Мышь</b> — осмотр · <b>SHIFT</b> — бег · <b>C</b> — красться<br><b>F</b> — фонарь · <b>E</b> — взаимодействие / шкаф / записки · <b>ESC</b> — пауза<br><br><b>Шкафы</b> — прячьтесь, когда ОНО рядом (если оно не видело, как вы зашли).<br><b>Растяжки с банками</b> — не задевайте: шум приманит ЕГО.<br><b>Потап</b> шепчет направление на ОНО. <b>Золотая батарея</b> — заряд до максимума.<br>Оно слышит бег и идёт на свет. Очки тратьте во вкладке УЛУЧШЕНИЯ.';
 
 /* ================================================================
-   АУДИО · процедурный WebAudio
+   АУДИО
    ================================================================ */
 const AudioSys={
   ctx:null, master:null, noiseBuf:null, staticGain:null,
@@ -433,12 +579,16 @@ const AudioSys={
   whisper(){ this.playNoise({dur:1.4,type:'bandpass',freq:rand(1200,2400),q:3,gain:0.07,rate:rand(0.7,1.3)}); },
   bearVoice(){ this.tone({freq:rand(180,240),end:90,dur:0.5,type:'triangle',gain:0.06}); this.playNoise({dur:0.9,type:'bandpass',freq:1600,q:4,gain:0.05,rate:0.8}); },
   bang(){ this.playNoise({dur:0.35,freq:120,gain:0.55,rate:0.6}); this.tone({freq:70,end:30,dur:0.4,gain:0.5}); },
+  cans(){ this.playNoise({dur:0.5,freq:1900,q:3,gain:0.5,rate:1.3}); this.playNoise({dur:0.4,freq:2600,q:4,gain:0.3,rate:1.6}); this.tone({freq:320,end:110,dur:0.3,type:'square',gain:0.12}); },
+  pop(){ this.playNoise({dur:0.12,freq:2400,q:4,gain:0.3}); this.tone({freq:180,end:60,dur:0.2,gain:0.2}); },
+  locker(){ this.playNoise({dur:0.5,freq:300,gain:0.2,rate:0.4}); this.tone({freq:120,end:70,dur:0.3,type:'triangle',gain:0.15}); },
   doorSlide(){ this.playNoise({dur:0.6,freq:420,gain:0.13,rate:0.5}); },
   click(){ this.tone({freq:1500,dur:0.04,type:'square',gain:0.06}); },
   pickup(){ this.tone({freq:520,end:820,dur:0.14,gain:0.15}); },
   golden(){ this.tone({freq:660,end:990,dur:0.3,gain:0.16}); this.tone({freq:880,end:1320,dur:0.4,gain:0.12,delay:0.12}); },
   unlock(){ this.tone({freq:220,dur:0.5,type:'triangle',gain:0.2}); this.tone({freq:330,dur:0.8,type:'triangle',gain:0.18,delay:0.15}); this.playNoise({dur:0.8,freq:200,gain:0.2,rate:0.4}); },
-  growl(v){ this.tone({freq:rand(70,90),end:40,dur:1.2,type:'sawtooth',gain:0.12*v}); this.playNoise({dur:1.0,freq:180,gain:0.1*v,rate:0.5}); }
+  growl(v){ this.tone({freq:rand(70,90),end:40,dur:1.2,type:'sawtooth',gain:0.12*v}); this.playNoise({dur:1.0,freq:180,gain:0.1*v,rate:0.5}); },
+  gasp(){ this.playNoise({dur:0.6,type:'bandpass',freq:900,q:2,gain:0.25,rate:1.2}); this.tone({freq:300,end:90,dur:0.5,type:'sawtooth',gain:0.2}); }
 };
 
 /* ================================================================
@@ -493,6 +643,15 @@ function buildTextures(){
     g.strokeStyle='rgba(0,0,0,0.6)'; g.lineWidth=5; g.strokeRect(0,0,s,s);
     speckle(g,s,500,0.1);
   });
+  Tex.locker=makeTex(128,(g,s)=>{
+    g.fillStyle='#2a3038'; g.fillRect(0,0,s,s);
+    speckle(g,s,600,0.1);
+    g.fillStyle='#12151a';
+    for(let i=0;i<7;i++) g.fillRect(20,14+i*15,88,5);
+    g.strokeStyle='rgba(0,0,0,0.7)'; g.lineWidth=4; g.strokeRect(4,4,s-8,s-8);
+    g.fillStyle='rgba(120,60,30,0.25)';
+    for(let i=0;i<5;i++){ g.beginPath(); g.arc(rand(10,s),rand(10,s),rand(3,9),0,7); g.fill(); }
+  });
   Tex.paper=makeTex(128,(g,s)=>{
     g.fillStyle='#cfc8b4'; g.fillRect(0,0,s,s);
     g.strokeStyle='rgba(40,25,15,0.5)';
@@ -529,98 +688,124 @@ function buildTextures(){
 let grid=null, distMap=null;
 const spawnCell={x:1,y:1};
 let exitCell={x:0,y:0};
-let pageCells=[], batteryCells=[], lampCells=[], doorDefs=[], decorCells=[], bearCell=null, goldCell=null;
+let pageCells=[],batteryCells=[],lampCells=[],doorDefs=[],decorCells=[],lockerCells=[],trapCells=[];
+let bearCell=null, goldCell=null;
 const idx=(x,y)=>y*CFG.GRID+x;
 function walkableC(x,y){ return x>=0&&y>=0&&x<CFG.GRID&&y<CFG.GRID&&grid[y][x]===0; }
 function cellCenter(cx,cy){ return {x:(cx-CFG.GRID/2+0.5)*CFG.CELL, z:(cy-CFG.GRID/2+0.5)*CFG.CELL}; }
 function worldToCell(x,z){ return {x:Math.floor(x/CFG.CELL+CFG.GRID/2), y:Math.floor(z/CFG.CELL+CFG.GRID/2)}; }
 function cellSolidAt(x,z){ const c=worldToCell(x,z); if(c.x<0||c.y<0||c.x>=CFG.GRID||c.y>=CFG.GRID) return true; return grid[c.y][c.x]===1; }
 
-function generateMap(){
-  const N=CFG.GRID;
-  grid=[]; for(let y=0;y<N;y++) grid.push(new Array(N).fill(1));
-  const stack=[[1,1]]; grid[1][1]=0;
-  const dirs=[[2,0],[-2,0],[0,2],[0,-2]];
-  while(stack.length){
-    const top=stack[stack.length-1], cx=top[0], cy=top[1];
-    const opts=shuffle(dirs.slice()).filter(d=>{
-      const nx=cx+d[0],ny=cy+d[1];
-      return nx>0&&ny>0&&nx<N-1&&ny<N-1&&grid[ny][nx]===1;
-    });
-    if(!opts.length){ stack.pop(); continue; }
-    const d=opts[0];
-    grid[cy+d[1]/2][cx+d[0]/2]=0; grid[cy+d[1]][cx+d[0]]=0;
-    stack.push([cx+d[0],cy+d[1]]);
-  }
-  for(let y=1;y<N-1;y++) for(let x=1;x<N-1;x++){
-    if(grid[y][x]!==1) continue;
-    if(grid[y][x-1]===0&&grid[y][x+1]===0&&grid[y-1][x]===1&&grid[y+1][x]===1&&Math.random()<0.12) grid[y][x]=0;
-    else if(grid[y-1][x]===0&&grid[y+1][x]===0&&grid[y][x-1]===1&&grid[y][x+1]===1&&Math.random()<0.12) grid[y][x]=0;
-  }
-  for(let r=0;r<(isTouch?4:6);r++){
-    const cx=randi(3,N-4), cy=randi(3,N-4), s=Math.random()<0.5?1:2;
-    for(let y=cy-s;y<=cy+s;y++) for(let x=cx-s;x<=cx+s;x++)
-      if(x>0&&y>0&&x<N-1&&y<N-1) grid[y][x]=0;
-  }
-  distMap=new Array(N*N).fill(-1);
-  const q=[[1,1]]; distMap[idx(1,1)]=0; let head=0;
-  while(head<q.length){
-    const cur=q[head++], cx=cur[0], cy=cur[1];
-    const nb=[[1,0],[-1,0],[0,1],[0,-1]];
-    for(let i=0;i<4;i++){
-      const nx=cx+nb[i][0], ny=cy+nb[i][1];
-      if(walkableC(nx,ny)&&distMap[idx(nx,ny)]===-1){ distMap[idx(nx,ny)]=distMap[idx(cx,cy)]+1; q.push([nx,ny]); }
+function generateMap(seedStr){
+  const realRand=Math.random;
+  if(seedStr) Math.random=mulberry32(seedFromStr(seedStr));
+  try{
+    const N=CFG.GRID;
+    grid=[]; for(let y=0;y<N;y++) grid.push(new Array(N).fill(1));
+    const stack=[[1,1]]; grid[1][1]=0;
+    const dirs=[[2,0],[-2,0],[0,2],[0,-2]];
+    while(stack.length){
+      const top=stack[stack.length-1], cx=top[0], cy=top[1];
+      const opts=shuffle(dirs.slice()).filter(d=>{
+        const nx=cx+d[0],ny=cy+d[1];
+        return nx>0&&ny>0&&nx<N-1&&ny<N-1&&grid[ny][nx]===1;
+      });
+      if(!opts.length){ stack.pop(); continue; }
+      const d=opts[0];
+      grid[cy+d[1]/2][cx+d[0]/2]=0; grid[cy+d[1]][cx+d[0]]=0;
+      stack.push([cx+d[0],cy+d[1]]);
     }
+    for(let y=1;y<N-1;y++) for(let x=1;x<N-1;x++){
+      if(grid[y][x]!==1) continue;
+      if(grid[y][x-1]===0&&grid[y][x+1]===0&&grid[y-1][x]===1&&grid[y+1][x]===1&&Math.random()<0.12) grid[y][x]=0;
+      else if(grid[y-1][x]===0&&grid[y+1][x]===0&&grid[y][x-1]===1&&grid[y][x+1]===1&&Math.random()<0.12) grid[y][x]=0;
+    }
+    for(let r=0;r<(isTouch?4:6);r++){
+      const cx=randi(3,N-4), cy=randi(3,N-4), s=Math.random()<0.5?1:2;
+      for(let y=cy-s;y<=cy+s;y++) for(let x=cx-s;x<=cx+s;x++)
+        if(x>0&&y>0&&x<N-1&&y<N-1) grid[y][x]=0;
+    }
+    distMap=new Array(N*N).fill(-1);
+    const q=[[1,1]]; distMap[idx(1,1)]=0; let head=0;
+    while(head<q.length){
+      const cur=q[head++], cx=cur[0], cy=cur[1];
+      const nb=[[1,0],[-1,0],[0,1],[0,-1]];
+      for(let i=0;i<4;i++){
+        const nx=cx+nb[i][0], ny=cy+nb[i][1];
+        if(walkableC(nx,ny)&&distMap[idx(nx,ny)]===-1){ distMap[idx(nx,ny)]=distMap[idx(cx,cy)]+1; q.push([nx,ny]); }
+      }
+    }
+    let best=-1;
+    for(let y=0;y<N;y++) for(let x=0;x<N;x++){ const d=distMap[idx(x,y)]; if(d>best){ best=d; exitCell={x,y}; } }
+    const floors=[];
+    for(let y=1;y<N-1;y++) for(let x=1;x<N-1;x++) if(grid[y][x]===0) floors.push({x,y,d:distMap[idx(x,y)]});
+    pageCells=[];
+    const cand=shuffle(floors.filter(f=>f.d>10));
+    for(const f of cand){ if(pageCells.length>=CFG.PAGES) break;
+      if(pageCells.every(p=>Math.abs(p.x-f.x)+Math.abs(p.y-f.y)>7)) pageCells.push({x:f.x,y:f.y}); }
+    for(const f of cand){ if(pageCells.length>=CFG.PAGES) break;
+      if(!pageCells.some(p=>p.x===f.x&&p.y===f.y)) pageCells.push({x:f.x,y:f.y}); }
+    batteryCells=[];
+    for(const f of shuffle(floors.filter(f=>f.d>5))){
+      if(batteryCells.length>=DIFF.batteries) break;
+      if(pageCells.some(p=>p.x===f.x&&p.y===f.y)) continue;
+      if(f.x===exitCell.x&&f.y===exitCell.y) continue;
+      if(batteryCells.every(b=>Math.abs(b.x-f.x)+Math.abs(b.y-f.y)>4)) batteryCells.push({x:f.x,y:f.y});
+    }
+    const taken=[...pageCells,...batteryCells,exitCell];
+    bearCell=null; goldCell=null;
+    for(const f of shuffle(floors.filter(f=>f.d>12))){
+      if(bearCell) break;
+      if(taken.some(p=>p.x===f.x&&p.y===f.y)) continue;
+      bearCell={x:f.x,y:f.y};
+    }
+    for(const f of shuffle(floors.filter(xf=>xf.d>8))){
+      if(goldCell) break;
+      if(taken.some(p=>p.x===f.x&&p.y===f.y)) continue;
+      if(bearCell&&bearCell.x===f.x&&bearCell.y===f.y) continue;
+      goldCell={x:f.x,y:f.y};
+    }
+    lampCells=[];
+    const maxLamps=isTouch?10:18;
+    for(const f of floors){
+      if(lampCells.length>=maxLamps||f.d<3) continue;
+      let open=0; const nb=[[1,0],[-1,0],[0,1],[0,-1]];
+      for(let i=0;i<4;i++) if(walkableC(f.x+nb[i][0],f.y+nb[i][1])) open++;
+      if(open>=3&&Math.random()<0.5) lampCells.push({x:f.x,y:f.y});
+    }
+    doorDefs=[];
+    for(const f of shuffle(floors)){
+      if(doorDefs.length>=(isTouch?5:8)||f.d<5) continue;
+      const h=walkableC(f.x-1,f.y)&&walkableC(f.x+1,f.y)&&!walkableC(f.x,f.y-1)&&!walkableC(f.x,f.y+1);
+      const v=walkableC(f.x,f.y-1)&&walkableC(f.x,f.y+1)&&!walkableC(f.x-1,f.y)&&!walkableC(f.x+1,f.y);
+      if((h||v)&&doorDefs.every(d=>Math.abs(d.x-f.x)+Math.abs(d.y-f.y)>6)) doorDefs.push({x:f.x,y:f.y,horiz:h});
+    }
+    /* шкафы */
+    lockerCells=[];
+    const lockerN=Math.max(3,DIFF.lockers-(isTouch?2:0));
+    for(const f of shuffle(floors.filter(f=>f.d>6))){
+      if(lockerCells.length>=lockerN) break;
+      const hasWall=[[1,0],[-1,0],[0,1],[0,-1]].some(n=>!walkableC(f.x+n[0],f.y+n[1]));
+      if(!hasWall) continue;
+      if(lockerCells.every(l=>Math.abs(l.x-f.x)+Math.abs(l.y-f.y)>6)) lockerCells.push({x:f.x,y:f.y});
+    }
+    /* растяжки */
+    trapCells=[];
+    const trapN=Math.max(1,DIFF.traps-(isTouch?1:0));
+    for(const f of shuffle(floors.filter(f=>f.d>8))){
+      if(trapCells.length>=trapN) break;
+      const h=walkableC(f.x-1,f.y)&&walkableC(f.x+1,f.y)&&!walkableC(f.x,f.y-1)&&!walkableC(f.x,f.y+1);
+      const v=walkableC(f.x,f.y-1)&&walkableC(f.x,f.y+1)&&!walkableC(f.x-1,f.y)&&!walkableC(f.x+1,f.y);
+      if(h===v) continue;
+      if(doorDefs.some(d=>d.x===f.x&&d.y===f.y)) continue;
+      if(trapCells.every(t=>Math.abs(t.x-f.x)+Math.abs(t.y-f.y)>5)) trapCells.push({x:f.x,y:f.y,horiz:h});
+    }
+    decorCells=shuffle(floors.filter(f=>f.d>4
+      &&!pageCells.some(p=>p.x===f.x&&p.y===f.y)
+      &&!batteryCells.some(b=>b.x===f.x&&b.y===f.y))).slice(0,isTouch?26:40);
+  } finally {
+    Math.random=realRand;
   }
-  let best=-1;
-  for(let y=0;y<N;y++) for(let x=0;x<N;x++){ const d=distMap[idx(x,y)]; if(d>best){ best=d; exitCell={x,y}; } }
-  const floors=[];
-  for(let y=1;y<N-1;y++) for(let x=1;x<N-1;x++) if(grid[y][x]===0) floors.push({x,y,d:distMap[idx(x,y)]});
-  pageCells=[];
-  const cand=shuffle(floors.filter(f=>f.d>10));
-  for(const f of cand){ if(pageCells.length>=CFG.PAGES) break;
-    if(pageCells.every(p=>Math.abs(p.x-f.x)+Math.abs(p.y-f.y)>7)) pageCells.push({x:f.x,y:f.y}); }
-  for(const f of cand){ if(pageCells.length>=CFG.PAGES) break;
-    if(!pageCells.some(p=>p.x===f.x&&p.y===f.y)) pageCells.push({x:f.x,y:f.y}); }
-  batteryCells=[];
-  for(const f of shuffle(floors.filter(f=>f.d>5))){
-    if(batteryCells.length>=DIFF.batteries) break;
-    if(pageCells.some(p=>p.x===f.x&&p.y===f.y)) continue;
-    if(f.x===exitCell.x&&f.y===exitCell.y) continue;
-    if(batteryCells.every(b=>Math.abs(b.x-f.x)+Math.abs(b.y-f.y)>4)) batteryCells.push({x:f.x,y:f.y});
-  }
-  /* секретки: Потап и золотая батарея */
-  const taken=[...pageCells,...batteryCells,exitCell];
-  bearCell=null; goldCell=null;
-  for(const f of shuffle(floors.filter(f=>f.d>12))){
-    if(bearCell) break;
-    if(taken.some(p=>p.x===f.x&&p.y===f.y)) continue;
-    bearCell={x:f.x,y:f.y};
-  }
-  for(const f of shuffle(floors.filter(xf=>xf.d>8))){
-    if(goldCell) break;
-    if(taken.some(p=>p.x===f.x&&p.y===f.y)) continue;
-    if(bearCell&&bearCell.x===f.x&&bearCell.y===f.y) continue;
-    goldCell={x:f.x,y:f.y};
-  }
-  lampCells=[];
-  const maxLamps=isTouch?10:18;
-  for(const f of floors){
-    if(lampCells.length>=maxLamps||f.d<3) continue;
-    let open=0; const nb=[[1,0],[-1,0],[0,1],[0,-1]];
-    for(let i=0;i<4;i++) if(walkableC(f.x+nb[i][0],f.y+nb[i][1])) open++;
-    if(open>=3&&Math.random()<0.5) lampCells.push({x:f.x,y:f.y});
-  }
-  doorDefs=[];
-  for(const f of shuffle(floors)){
-    if(doorDefs.length>=(isTouch?5:8)||f.d<5) continue;
-    const h=walkableC(f.x-1,f.y)&&walkableC(f.x+1,f.y)&&!walkableC(f.x,f.y-1)&&!walkableC(f.x,f.y+1);
-    const v=walkableC(f.x,f.y-1)&&walkableC(f.x,f.y+1)&&!walkableC(f.x-1,f.y)&&!walkableC(f.x+1,f.y);
-    if((h||v)&&doorDefs.every(d=>Math.abs(d.x-f.x)+Math.abs(d.y-f.y)>6)) doorDefs.push({x:f.x,y:f.y,horiz:h});
-  }
-  decorCells=shuffle(floors.filter(f=>f.d>4
-    &&!pageCells.some(p=>p.x===f.x&&p.y===f.y)
-    &&!batteryCells.some(b=>b.x===f.x&&b.y===f.y))).slice(0,isTouch?26:40);
 }
 
 function bfsPath(sx,sy,tx,ty){
@@ -656,7 +841,7 @@ function hasLOS(ax,az,bx,bz){
    ================================================================ */
 let scene,camera,renderer,flash,flashTarget,raycaster;
 const centerVec=new THREE.Vector2(0,0);
-const lamps=[], doors=[], halls=[];
+const lamps=[],doors=[],halls=[],lockers=[],traps=[];
 let exitDoor=null;
 const interactables=[];
 const visited=new Uint8Array(CFG.GRID*CFG.GRID);
@@ -674,17 +859,19 @@ function initRenderer(){
   raycaster=new THREE.Raycaster();
 }
 
-function buildScene(){
-  /* сброс старых данных */
-  lamps.length=0; doors.length=0; halls.length=0; interactables.length=0;
+function buildScene(seed){
+  lamps.length=0; doors.length=0; halls.length=0; interactables.length=0; lockers.length=0; traps.length=0;
   visited.fill(0);
-  currentInteract=null;
+  currentInteract=null; nearLocker=null;
+  hiding=null; player.hidden=false; dom.lockerFx.style.display='none';
   closeNote();
   for(let i=camera.children.length-1;i>=0;i--){
     if(camera.children[i].userData&&camera.children[i].userData.bear) camera.remove(camera.children[i]);
   }
-  bearFP=null; bearOwned=false; bearWhisperT=0;
+  bearFP=null; bearOwned=false; bearWhisperT=0; bearIdleT=rand(30,50);
   dom.bearBadge.style.display='none';
+  secondWindUsed=false;
+  dom.windBadge.style.display=SAVE.up.wind>0?'block':'none';
 
   scene=new THREE.Scene();
   scene.background=new THREE.Color(0x000000);
@@ -692,12 +879,13 @@ function buildScene(){
   scene.add(camera);
   scene.add(new THREE.AmbientLight(0x1a1c26,DIFF.ambient));
 
-  generateMap();
+  generateMap(seed||null);
   const sc=cellCenter(spawnCell.x,spawnCell.y);
   camera.position.set(sc.x,CFG.EYE,sc.z);
   camera.rotation.set(0,0,0);
 
-  flash=new THREE.SpotLight(0xfff1cf,1.6,30,Math.PI/6.5,0.5,1.1);
+  const beamMul=1+0.12*SAVE.up.beam;
+  flash=new THREE.SpotLight(0xfff1cf,1.6*beamMul,30*beamMul,Math.PI/6.5,0.5,1.1);
   flash.castShadow=SETTINGS.shadows;
   flash.shadow.mapSize.set(isTouch?512:1024,isTouch?512:1024);
   flash.shadow.bias=-0.002;
@@ -713,7 +901,7 @@ function buildScene(){
     new THREE.MeshStandardMaterial({map:Tex.ceil,roughness:1}));
   ceil.rotation.x=Math.PI/2; ceil.position.y=CFG.WALL_H; scene.add(ceil);
 
-  const wallGeo=new THREE.BoxGeometry(CFG.CELL,CFG.WALL_H,CFG.CELL);
+  const wallGeo=new THREE.BoxGeometry(CFG.CELL,CFG.WALL_H,CFG.WALL_H>0?CFG.CELL:CFG.CELL);
   const wallMat=new THREE.MeshStandardMaterial({map:Tex.wall,roughness:0.92});
   for(let y=0;y<N;y++) for(let x=0;x<N;x++){
     if(grid[y][x]!==1) continue;
@@ -731,7 +919,7 @@ function buildScene(){
     bulb.rotation.x=Math.PI/2; bulb.position.y=CFG.WALL_H-0.13;
     const light=new THREE.PointLight(0xffb066,0.85,10,2); light.position.y=CFG.WALL_H-0.35;
     const grp=new THREE.Group(); grp.add(fix,bulb,light); grp.position.set(c.x,0,c.z); scene.add(grp);
-    lamps.push({light,bulb,base:0.85,mode:Math.random()<0.35?'flicker':'stable',t:rand(0,0.2)});
+    lamps.push({light,bulb,base:0.85,mode:Math.random()<0.35?'flicker':'stable',t:rand(0,0.2),dead:false});
   }
   for(const d of doorDefs){
     const c=cellCenter(d.x,d.y);
@@ -740,11 +928,56 @@ function buildScene(){
     m.position.set(c.x,1.55,c.z); m.castShadow=true; scene.add(m);
     doors.push({mesh:m,baseX:c.x,baseZ:c.z,horiz:d.horiz,t:0,open:false});
   }
+  buildLockers();
+  buildTraps();
   buildExit();
   buildDecor();
   buildEnemy();
   spawnPickups();
   resetPlayer();
+}
+
+function buildLockers(){
+  for(const lc of lockerCells){
+    const c=cellCenter(lc.x,lc.y);
+    let face={x:0,z:1};
+    const nb=[[1,0],[-1,0],[0,1],[0,-1]];
+    for(let i=0;i<4;i++) if(walkableC(lc.x+nb[i][0],lc.y+nb[i][1])){ face={x:nb[i][0],z:nb[i][1]}; break; }
+    const yawFace=Math.atan2(face.x,face.z);
+    const grp=new THREE.Group();
+    const body=new THREE.Mesh(new THREE.BoxGeometry(0.95,2.3,0.8),
+      new THREE.MeshStandardMaterial({map:Tex.metal,color:0x5a6068,metalness:0.5,roughness:0.55}));
+    body.position.y=1.15; body.castShadow=true;
+    const door=new THREE.Mesh(new THREE.BoxGeometry(0.88,2.14,0.07),
+      new THREE.MeshStandardMaterial({map:Tex.locker,metalness:0.4,roughness:0.6}));
+    door.position.set(0,1.12,0.42);
+    grp.add(body,door);
+    grp.rotation.y=yawFace;
+    grp.position.set(c.x,0,c.z);
+    scene.add(grp);
+    lockers.push({x:c.x,z:c.z,yawFace,camYaw:Math.atan2(-face.x,-face.z)});
+  }
+}
+function buildTraps(){
+  const wireMat=new THREE.MeshBasicMaterial({color:0x9aa0a8,transparent:true,opacity:0.55});
+  const canMat=new THREE.MeshStandardMaterial({color:0x8a8f96,metalness:0.8,roughness:0.35});
+  for(const tc of trapCells){
+    const c=cellCenter(tc.x,tc.y);
+    const grp=new THREE.Group();
+    const len=3.2;
+    const wire=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,len,4),wireMat);
+    wire.rotation.x=Math.PI/2;
+    if(tc.horiz) wire.rotation.set(0,Math.PI/2,Math.PI/2); else wire.rotation.set(Math.PI/2,0,0);
+    wire.position.y=0.25;
+    const can1=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.16,7),canMat);
+    const can2=can1.clone();
+    if(tc.horiz){ can1.position.set(0,0.25,-len/2); can2.position.set(0,0.25,len/2); }
+    else { can1.position.set(-len/2,0.25,0); can2.position.set(len/2,0.25,0); }
+    grp.add(wire,can1,can2);
+    grp.position.set(c.x,0,c.z);
+    scene.add(grp);
+    traps.push({x:c.x,z:c.z,triggered:false,grp,wire});
+  }
 }
 
 function buildExit(){
@@ -806,7 +1039,6 @@ function buildDecor(){
   }
 }
 
-/* ---------------- Потап (модель) ---------------- */
 function makeBear(){
   const g=new THREE.Group();
   const fur=new THREE.MeshStandardMaterial({color:0x6b4a2f,roughness:0.95});
@@ -829,7 +1061,6 @@ function makeBear(){
   return g;
 }
 
-/* ---------------- подбираемые объекты ---------------- */
 function spawnPickups(){
   const beamGeo=new THREE.CylinderGeometry(0.16,0.22,2.2,8,1,true);
   for(const p of pageCells){
@@ -855,7 +1086,6 @@ function spawnPickups(){
     grp.add(body,tip,beam); grp.position.set(c.x,0,c.z); scene.add(grp);
     interactables.push({type:'battery',mesh:body,group:grp,label:'Взять батарейку',phase:rand(0,6),baseY:0.5});
   }
-  /* золотая батарея */
   if(goldCell){
     const c=cellCenter(goldCell.x,goldCell.y), grp=new THREE.Group();
     const body=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.34,0.16),
@@ -869,7 +1099,6 @@ function spawnPickups(){
     grp.add(body,tip,beam); grp.position.set(c.x,0,c.z); scene.add(grp);
     interactables.push({type:'gold',mesh:body,group:grp,label:'Золотая батарея!',phase:rand(0,6),baseY:0.55});
   }
-  /* Потап */
   if(bearCell){
     const c=cellCenter(bearCell.x,bearCell.y), grp=new THREE.Group();
     const bear=makeBear(); bear.position.y=0; bear.rotation.y=rand(0,6.28);
@@ -890,7 +1119,7 @@ function animatePickups(t){
    ИГРОК
    ================================================================ */
 const player={x:0,z:0,yaw:0,pitch:0,eye:CFG.EYE,stamina:100,sanity:100,battery:100,
-  flashOn:true,crouch:false,pages:0,batteriesUsed:0,stepAcc:0,bobPhase:0,noise:0,moving:false};
+  flashOn:true,crouch:false,pages:0,batteriesUsed:0,stepAcc:0,bobPhase:0,noise:0,moving:false,hidden:false};
 const fwdV=new THREE.Vector3();
 const joyVec={x:0,y:0};
 
@@ -901,8 +1130,9 @@ function resetPlayer(){
   const nb=[[1,0],[-1,0],[0,1],[0,-1]];
   for(let i=0;i<4;i++) if(walkableC(spawnCell.x+nb[i][0],spawnCell.y+nb[i][1])){ n={x:nb[i][0],z:nb[i][1]}; break; }
   player.yaw=Math.atan2(-n.x,-n.z);
-  player.pitch=0; player.eye=CFG.EYE; player.stamina=100; player.sanity=100; player.battery=100;
-  player.flashOn=true; player.crouch=false; player.pages=0; player.batteriesUsed=0;
+  player.pitch=0; player.eye=CFG.EYE; player.stamina=100; player.sanity=100; player.battery=maxBattery();
+  player.flashOn=true; player.crouch=false; player.pages=0; player.batteriesUsed=0; player.hidden=false;
+  if(isTouch) $('btnFlashT').classList.add('activeState');
 }
 function collide(x,z){
   const r=CFG.PLAYER_R;
@@ -913,10 +1143,21 @@ function collide(x,z){
 function setFlash(on){
   if(on&&player.battery<=0){ AudioSys.click(); toast('Батарея пуста. Ищите зелёный луч.'); return; }
   player.flashOn=on; AudioSys.click();
+  if(on) runStats.flashUsed=true;
   if(isTouch) $('btnFlashT').classList.toggle('activeState',player.flashOn);
+}
+function updateFlashCommon(){
+  flash.position.copy(camera.position);
+  camera.getWorldDirection(fwdV);
+  flashTarget.position.copy(camera.position).addScaledVector(fwdV,10);
+  let inten=player.flashOn?(1.6*(1+0.12*SAVE.up.beam)):0;
+  if(player.flashOn&&player.battery<20&&Math.random()<0.07) inten*=rand(0.1,0.5);
+  if(globalFlicker>0&&Math.random()<0.3) inten*=rand(0.2,0.7);
+  flash.intensity=inten;
 }
 function updatePlayer(dt){
   if(reading.active) return;
+  if(player.hidden){ updateHidden(dt); return; }
   let ix=0,iz=0;
   if(isTouch){ ix=joyVec.x; iz=joyVec.y; }
   else {
@@ -927,7 +1168,7 @@ function updatePlayer(dt){
   }
   const wantRun=(keys['ShiftLeft']||keys['ShiftRight']||sprintHeld)&&iz>0&&player.stamina>1;
   const speed=player.crouch?CFG.CROUCH:(wantRun?CFG.RUN:CFG.WALK);
-  if(wantRun&&player.moving) player.stamina=clamp(player.stamina-16*dt,0,100);
+  if(wantRun&&player.moving){ player.stamina=clamp(player.stamina-16*(1-0.15*SAVE.up.run)*dt,0,100); runStats.ranUsed=true; }
   else player.stamina=clamp(player.stamina+9*dt,0,100);
   const fx=-Math.sin(player.yaw), fz=-Math.cos(player.yaw);
   const rx=Math.cos(player.yaw),  rz=-Math.sin(player.yaw);
@@ -946,28 +1187,74 @@ function updatePlayer(dt){
   }
   player.eye=lerp(player.eye,player.crouch?CFG.CROUCH_EYE:CFG.EYE,clamp(dt*8,0,1));
   if(player.flashOn){
-    player.battery=clamp(player.battery-dt*DIFF.batteryDrain,0,150);
+    player.battery=clamp(player.battery-dt*DIFF.batteryDrain,0,batCap());
     if(player.battery<=0){ setFlash(false); toast('Фонарь погас. Батарея села…'); }
   }
   const bearBonus=bearOwned?0.5:0;
-  if(!player.flashOn) player.sanity=clamp(player.sanity-(1.5*DIFF.sanityMul-bearBonus*0.5)*dt,0,100);
+  const mindMul=(1-0.15*SAVE.up.mind);
+  if(!player.flashOn) player.sanity=clamp(player.sanity-(1.5*DIFF.sanityMul*mindMul-bearBonus*0.5)*dt,0,100);
   else player.sanity=clamp(player.sanity+(0.7+bearBonus)*dt,0,100);
   const bob=Math.sin(player.bobPhase)*0.045*(player.moving?1:0);
   camera.position.set(player.x+rand(-1,1)*shakeMag*0.08, player.eye+bob+rand(-1,1)*shakeMag*0.06, player.z+rand(-1,1)*shakeMag*0.08);
   camera.rotation.y=player.yaw;
   camera.rotation.x=player.pitch;
   camera.rotation.z=Math.sin(player.bobPhase*0.5)*0.006;
-  flash.position.copy(camera.position);
-  camera.getWorldDirection(fwdV);
-  flashTarget.position.copy(camera.position).addScaledVector(fwdV,10);
-  let inten=player.flashOn?1.6:0;
-  if(player.flashOn&&player.battery<20&&Math.random()<0.07) inten*=rand(0.1,0.5);
-  if(globalFlicker>0&&Math.random()<0.3) inten*=rand(0.2,0.7);
-  flash.intensity=inten;
-  /* Потап в руках покачивается */
+  updateFlashCommon();
   if(bearFP){
     bearFP.position.y=-0.42+Math.sin(player.bobPhase)*0.012+(player.moving?0:Math.sin(gameTime*1.3)*0.004);
     bearFP.rotation.z=Math.sin(gameTime*0.9)*0.04;
+  }
+}
+function updateHidden(dt){
+  if(!hiding) return;
+  const l=hiding.l;
+  player.stamina=clamp(player.stamina+12*dt,0,100);
+  player.sanity=clamp(player.sanity+1.0*dt,0,100);
+  player.noise=0; player.moving=false;
+  if(player.flashOn){
+    player.battery=clamp(player.battery-dt*DIFF.batteryDrain,0,batCap());
+    if(player.battery<=0){ setFlash(false); }
+  }
+  camera.position.set(l.x-Math.sin(l.yawFace)*0.12+rand(-1,1)*shakeMag*0.05, 1.45, l.z-Math.cos(l.yawFace)*0.12+rand(-1,1)*shakeMag*0.05);
+  camera.rotation.y=l.camYaw;
+  camera.rotation.x=player.pitch;
+  camera.rotation.z=0;
+  updateFlashCommon();
+}
+
+/* ---------------- ШКАФЫ ---------------- */
+function hide(l){
+  hiding={l,seen:enemy.active&&enemy.state==='CHASE'};
+  player.hidden=true;
+  runStats.hides++;
+  if(runStats.hides>=3) unlockAch('hider');
+  AudioSys.locker();
+  dom.lockerFx.style.display='flex';
+  player.pitch=0;
+  toast('Вы спрятались в шкафу. [E] — выйти.');
+  if(hiding.seen) toast('ОНО ВИДЕЛО, КУДА ВЫ ЗАШЛИ…',3.5);
+}
+function unhide(){
+  hiding=null; player.hidden=false;
+  dom.lockerFx.style.display='none';
+  AudioSys.locker();
+}
+
+/* ---------------- РАСТЯЖКИ ---------------- */
+function updateTraps(){
+  for(const t of traps){
+    if(t.triggered) continue;
+    if(dist2(player.x,player.z,t.x,t.z)<0.6){
+      t.triggered=true;
+      AudioSys.cans();
+      addShake(0.15);
+      toast('🔔 БАНКИ ЗАГРЕМЕЛИ! Шум разнёсся по этажу…',3.5);
+      t.wire.material.opacity=0.15;
+      t.grp.rotation.z=rand(-0.3,0.3);
+      if(enemy.active){
+        if(enemy.state!=='CHASE'){ enemy.state='INVESTIGATE'; enemy.lastSeen={x:t.x,z:t.z}; enemySetPath(worldToCell(t.x,t.z)); }
+      } else spawnEnemy();
+    }
   }
 }
 
@@ -975,7 +1262,7 @@ function updatePlayer(dt){
    ВРАГ
    ================================================================ */
 const enemy={active:false,state:'DORMANT',x:0,z:0,yaw:0,speed:1.6,path:[],pi:0,walk:0,
-  stateT:0,repath:0,loseT:0,waitT:0,lastSeen:null,group:null,refs:null};
+  stateT:0,repath:0,loseT:0,waitT:0,growlT:3,lastSeen:null,group:null,refs:null};
 
 function buildEnemy(){
   const g=new THREE.Group();
@@ -1000,7 +1287,7 @@ function buildEnemy(){
   scene.add(g);
   enemy.group=g;
   enemy.refs={armL,armR,legL,legR,head,e1,e2};
-  enemy.active=false; enemy.state='DORMANT'; enemy.path=[]; enemy.pi=0; enemy.lastSeen=null;
+  enemy.active=false; enemy.state='DORMANT'; enemy.path=[]; enemy.pi=0; enemy.lastSeen=null; enemy.growlT=3;
 }
 function randomFloorCell(minD,maxD,fromX,fromZ){
   for(let i=0;i<80;i++){
@@ -1023,7 +1310,7 @@ function spawnEnemy(){
   enemy.x=c.x; enemy.z=c.z; enemy.active=true; enemy.state='WANDER'; enemy.path=[]; enemy.pi=0;
   enemy.group.visible=true;
   AudioSys.growl(1.2);
-  toast(DIFF.key==='hardcore'?'ОНО УЖЕ ЗДЕСЬ. И ОНО ЗНАЕТ.':'Где-то внизу со скрежетом открылась дверь…');
+  toast(DIFF.spawnTime<=8?'ОНО УЖЕ ЗДЕСЬ. И ОНО ЗНАЕТ.':'Где-то внизу со скрежетом открылась дверь…');
 }
 function enemySetPath(to){
   const ec=worldToCell(enemy.x,enemy.z);
@@ -1037,13 +1324,28 @@ function updateEnemy(dt){
   }
   const px=player.x-enemy.x, pz=player.z-enemy.z;
   const dist=Math.hypot(px,pz);
-  const los=dist<28?hasLOS(enemy.x,enemy.z,player.x,player.z):false;
+  let los=false, noise=player.noise;
+  if(!player.hidden) los=dist<28?hasLOS(enemy.x,enemy.z,player.x,player.z):false;
+  else noise=0;
+  /* обнаружение */
   let sight=(player.flashOn?20:13)*DIFF.sight;
   if(player.crouch) sight*=0.7;
-  if(los&&dist<sight){ enemy.state='CHASE'; enemy.lastSeen={x:player.x,z:player.z}; enemy.loseT=0; }
-  else if(player.noise>0&&dist<player.noise*DIFF.noiseSense&&enemy.state!=='CHASE'){
+  if(!player.hidden&&los&&dist<sight){ enemy.state='CHASE'; enemy.lastSeen={x:player.x,z:player.z}; enemy.loseT=0; }
+  else if(noise>0&&dist<noise*DIFF.noiseSense&&enemy.state!=='CHASE'&&enemy.state!=='GUARD'){
     enemy.state='INVESTIGATE'; enemy.lastSeen={x:player.x,z:player.z};
     enemySetPath(worldToCell(player.x,player.z));
+  }
+  /* игрок спрятан */
+  if(player.hidden&&enemy.state==='CHASE'){
+    if(hiding&&hiding.seen){
+      enemy.state='GUARD'; enemy.stateT=6;
+      enemy.lastSeen={x:hiding.l.x,z:hiding.l.z};
+      enemySetPath(worldToCell(hiding.l.x,hiding.l.y!==undefined?hiding.l.y:worldToCell(hiding.l.x,hiding.l.z).y));
+      enemySetPath(worldToCell(hiding.l.x,hiding.l.z));
+    } else {
+      enemy.loseT+=dt;
+      if(enemy.loseT>2){ enemy.state='SEARCH'; enemy.stateT=6; }
+    }
   }
   const chaseSpd=(DIFF.chaseBase+player.pages*0.16)*DIFF.speedMul;
   switch(enemy.state){
@@ -1066,8 +1368,19 @@ function updateEnemy(dt){
       enemy.speed=chaseSpd;
       enemy.repath-=dt;
       if(enemy.repath<=0){ enemy.repath=0.5; enemySetPath(worldToCell(player.x,player.z)); }
-      if(los){ enemy.loseT=0; enemy.lastSeen={x:player.x,z:player.z}; }
-      else { enemy.loseT+=dt; if(enemy.loseT>3.5){ enemy.state='SEARCH'; enemy.stateT=6; } }
+      if(los&&!player.hidden){ enemy.loseT=0; enemy.lastSeen={x:player.x,z:player.z}; }
+      else if(!player.hidden){ enemy.loseT+=dt; if(enemy.loseT>3.5){ enemy.state='SEARCH'; enemy.stateT=6; } }
+      enemy.growlT-=dt;
+      if(enemy.growlT<=0){ enemy.growlT=rand(3,6); AudioSys.growl(0.9); }
+      break;
+    case 'GUARD':
+      enemy.speed=2.4*DIFF.speedMul;
+      if(!enemy.path.length||enemy.pi>=enemy.path.length){
+        enemy.stateT-=dt;
+        if(Math.random()<0.02) AudioSys.growl(1.1);
+        addShake(0.012);
+        if(enemy.stateT<=0){ enemy.state='SEARCH'; enemy.stateT=6; if(hiding) hiding.seen=false; }
+      }
       break;
     case 'SEARCH':
       enemy.speed=1.9*DIFF.speedMul;
@@ -1102,7 +1415,7 @@ function updateEnemy(dt){
   const eb=Math.random()<0.03?0.15:1;
   enemy.refs.e1.material.color.setScalar(eb);
   enemy.refs.e2.material.color.setScalar(eb);
-  if(dist<1.25&&state==='PLAYING') triggerDeath();
+  if(dist<1.25&&!player.hidden&&state==='PLAYING') triggerDeath();
   AudioSys.setStatic(clamp(1-dist/11,0,1)*0.2);
 }
 
@@ -1138,26 +1451,41 @@ const NOTES=[
  'Смена 4. Генератор снова глохнет без причины. Начальник велел не спускаться на ‑9 без фонаря. Смешно. Мы тут двадцать лет работаем, и только сейчас я понял: фонарь нужен не нам. Он нужен ЕМУ, чтобы видеть нас.',
  'Они продолжают бурить. Говорят, под девятым уровнем нашли полость. Не пещеру — полость. Геолог сказал, что стены там ровные. Слишком ровные. И тёплые.',
  'Петров не вышел с ночной смены. Его каска лежала у двери шлюза. Дверь была заперта ИЗНУТРИ. Каска — снаружи. Петров — нигде.',
- 'Если увидишь его — НЕ ВКЛЮЧАЙ фонарь. Он видит не тебя. Он видит свет. Свет — это мы для него. Сиди в темноте и молись, чтобы села батарея у него в голове.',
+ 'Если увидишь его — НЕ ВКЛЮЧАЙ фонарь. Он видит не тебя. Он видит свет. Свет — это мы для него. Сиди в темноте и молись, чтобы села батарея у него в голове. Или прячься в шкаф. Оно не любит ждать.',
  'Оно не ходит. Оно просто оказывается ближе. Каждый раз, когда ты моргаешь. Я мерил: моргнул — ближе на шаг. Не моргай.',
- 'Я слышу, как оно скребётся внутри стен. Не снаружи, Костя. ИЗНУТРИ стен. Как будто стены — это кожа, и ему тесно.',
+ 'Я слышу, как оно скребётся внутри стен. Не снаружи, Костя. ИЗНУТРИ стен. Как будто стены — это кожа, и ему тесно. И ещё: не трогай растяжки в коридорах. Я их поставил. Для него. Или для нас.',
  'Я разделил доклад на восемь страниц и спрятал их по этажу. Если кто-то соберёт все — дверь наверх узнает полную историю и откроется. Она любит полные истории. Не начинай, если не готов дочитать.',
  'Если ты читаешь это последним — беги. Не оглядывайся. И ради всего святого: НЕ СЧИТАЙ шаги за спиной. Оно любит, когда считают. P.S. Потап всё видел. Спроси Потапа.'
 ];
+const BEAR_LINES=['Потап бормочет: «Мёд бы сейчас не помешал…»','Потап: «Раньше тут было светло. И люди были.»','Потап напевает старую песню станции «Заря».','Потап: «Не бойся. Я видел вещи и похуже.»','Потап что-то шепчет про лифт, которого здесь никогда не было.'];
+
 function updateInteract(){
-  currentInteract=null;
+  currentInteract=null; nearLocker=null;
   if(reading.active){ dom.prompt.classList.add('hidden'); return; }
   raycaster.setFromCamera(centerVec,camera);
   const meshes=interactables.map(i=>i.mesh);
   const hits=raycaster.intersectObjects(meshes,true);
   if(hits.length&&hits[0].distance<3.2){
-    let obj=hits[0].object;
+    const obj=hits[0].object;
     const it=interactables.find(i=>i.mesh===obj||(i.group&&i.group.children.indexOf(obj)>=0));
     if(it) currentInteract=it;
   }
-  if(currentInteract){
+  if(!currentInteract&&!player.hidden){
+    for(const l of lockers){ if(dist2(player.x,player.z,l.x,l.z)<2.1){ nearLocker=l; break; } }
+  }
+  if(player.hidden){
+    dom.prompt.classList.remove('hidden');
+    dom.promptText.textContent='Выйти из шкафа';
+    dom.crosshair.classList.remove('active');
+    if(isTouch) dom.btnInteractT.classList.add('glow');
+  } else if(currentInteract){
     dom.prompt.classList.remove('hidden');
     dom.promptText.textContent=currentInteract.label;
+    dom.crosshair.classList.add('active');
+    if(isTouch) dom.btnInteractT.classList.add('glow');
+  } else if(nearLocker){
+    dom.prompt.classList.remove('hidden');
+    dom.promptText.textContent='Спрятаться в шкафу';
     dom.crosshair.classList.add('active');
     if(isTouch) dom.btnInteractT.classList.add('glow');
   } else {
@@ -1166,40 +1494,51 @@ function updateInteract(){
     if(isTouch) dom.btnInteractT.classList.remove('glow');
   }
 }
+function doInteract(){
+  if(reading.active){ closeNote(); return; }
+  if(player.hidden){ unhide(); return; }
+  if(currentInteract){ useInteract(); return; }
+  if(nearLocker){ hide(nearLocker); return; }
+}
 function useInteract(){
   const it=currentInteract; if(!it) return;
   if(it.type==='page'){
     scene.remove(it.group);
     interactables.splice(interactables.indexOf(it),1);
     player.pages++;
+    addPoints(15);
     AudioSys.sting();
     globalFlicker=1.2;
     addShake(0.12);
     showNote(player.pages);
     if(!enemy.active) spawnEnemy();
-    else if(enemy.state!=='CHASE'){ enemy.state='INVESTIGATE'; enemy.lastSeen={x:player.x,z:player.z}; enemySetPath(worldToCell(player.x,player.z)); }
+    else if(enemy.state!=='CHASE'&&enemy.state!=='GUARD'){ enemy.state='INVESTIGATE'; enemy.lastSeen={x:player.x,z:player.z}; enemySetPath(worldToCell(player.x,player.z)); }
     if(player.pages>=CFG.PAGES) unlockExit();
-    else toast('Страница '+player.pages+'/8. Темнота стала плотнее.');
+    else toast('Страница '+player.pages+'/8 · +15 ✦');
     updateObjective();
   } else if(it.type==='battery'){
     scene.remove(it.group);
     interactables.splice(interactables.indexOf(it),1);
-    player.battery=clamp(player.battery+40,0,150);
+    player.battery=clamp(player.battery+40,0,batCap());
     player.batteriesUsed++;
+    addPoints(5);
     AudioSys.pickup();
-    toast('Батарейка: +40% заряда');
+    toast('Батарейка: +40% заряда · +5 ✦');
   } else if(it.type==='gold'){
     scene.remove(it.group);
     interactables.splice(interactables.indexOf(it),1);
-    player.battery=clamp(player.battery+100,0,150);
+    player.battery=batCap();
     player.batteriesUsed++;
+    addPoints(25);
+    unlockAch('gold');
     AudioSys.golden();
     globalFlicker=0.6;
-    toast('ЗОЛОТАЯ БАТАРЕЯ! Заряд: '+Math.round(player.battery)+'%',4);
+    toast('ЗОЛОТАЯ БАТАРЕЯ! Полный заряд · +25 ✦',4);
   } else if(it.type==='bear'){
     scene.remove(it.group);
     interactables.splice(interactables.indexOf(it),1);
     bearOwned=true;
+    addPoints(20);
     bearFP=makeBear();
     bearFP.scale.setScalar(0.55);
     bearFP.position.set(-0.42,-0.42,-0.8);
@@ -1207,7 +1546,7 @@ function useInteract(){
     camera.add(bearFP);
     AudioSys.bearVoice();
     dom.bearBadge.style.display='block';
-    toast('Вы нашли Потапа. Он тихо сказал: «Я слышу его. Спрашивай — я подскажу.»',5,'bear');
+    toast('Вы нашли Потапа. «Я слышу его. Спрашивай — подскажу.» · +20 ✦',5,'bear');
   }
 }
 function bearWhisper(){
@@ -1258,6 +1597,7 @@ function updateDoors(dt){
 }
 function updateLamps(dt){
   for(const l of lamps){
+    if(l.dead) continue;
     if(l.mode==='flicker'||globalFlicker>0){
       l.t-=dt;
       if(l.t<=0){
@@ -1271,7 +1611,7 @@ function updateLamps(dt){
 }
 
 /* ================================================================
-   ЧТЕНИЕ ЗАПИСКИ
+   ЗАПИСКИ
    ================================================================ */
 const reading={active:false,typeTimer:null,closeTimer:null};
 function showNote(n){
@@ -1300,7 +1640,7 @@ function closeNote(){
 dom.noteOverlay.addEventListener('click',closeNote);
 
 /* ================================================================
-   МИНИКАРТА
+   МИНИКАРТА + КОМПАС
    ================================================================ */
 function markVisited(){
   const c=worldToCell(player.x,player.z);
@@ -1336,9 +1676,32 @@ function drawMinimap(){
     }
   }
 }
+const compDirs=[{a:0,l:'С'},{a:Math.PI/2,l:'В'},{a:Math.PI,l:'Ю'},{a:Math.PI*1.5,l:'З'}];
+const compSpans=[];
+(function(){
+  for(let rep=0;rep<2;rep++) for(const d of compDirs){
+    const s=document.createElement('span');
+    s.textContent=d.l;
+    s.dataset.a=String(d.a+rep*Math.PI*2);
+    dom.compass.appendChild(s);
+    compSpans.push(s);
+  }
+})();
+function updateCompass(){
+  const heading=((-player.yaw)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+  for(const s of compSpans){
+    const a=parseFloat(s.dataset.a);
+    const diff=wrapAngle(a-heading);
+    if(Math.abs(diff)<1.45){
+      s.style.display='block';
+      s.style.left=(105+diff*62)+'px';
+      s.style.opacity=String(1-Math.abs(diff)/1.6);
+    } else s.style.display='none';
+  }
+}
 
 /* ================================================================
-   ЭФФЕКТЫ / HUD / ТОСТЫ
+   HUD / ЭФФЕКТЫ / СОБЫТИЯ
    ================================================================ */
 function addShake(m){ shakeMag=Math.min(0.5,shakeMag+m); }
 function toast(msg,dur,cls){
@@ -1346,7 +1709,7 @@ function toast(msg,dur,cls){
   const el=document.createElement('div');
   el.className='toast'+(cls?' '+cls:''); el.textContent=msg;
   dom.toasts.appendChild(el);
-  while(dom.toasts.children.length>3) dom.toasts.removeChild(dom.toasts.firstChild);
+  while(dom.toasts.children.length>4) dom.toasts.removeChild(dom.toasts.firstChild);
   setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>el.remove(),700); },dur*1000);
 }
 function updateObjective(){
@@ -1356,11 +1719,11 @@ function updateObjective(){
 }
 function updateHUD(){
   dom.timer.firstChild.textContent=fmtTime(gameTime);
-  dom.batFill.style.width=clamp(player.battery,0,100)+'%';
+  dom.batFill.style.width=clamp(player.battery/maxBattery()*100,0,100)+'%';
   dom.batPct.textContent=Math.round(player.battery)+'%';
-  dom.batFill.classList.toggle('low',player.battery<40&&player.battery>=15);
+  dom.batFill.classList.toggle('low',player.battery<maxBattery()*0.4&&player.battery>=15);
   dom.batFill.classList.toggle('crit',player.battery<15);
-  dom.batFill.classList.toggle('gold',player.battery>100);
+  dom.batFill.classList.toggle('gold',player.battery>maxBattery());
   dom.stFill.style.width=player.stamina+'%';
   dom.sanFill.style.width=player.sanity+'%';
   const d=enemy.active?dist2(player.x,player.z,enemy.x,enemy.z):999;
@@ -1369,6 +1732,7 @@ function updateHUD(){
   dom.vignette.classList.toggle('pulse',player.sanity<40);
   dom.canvas.classList.toggle('insane1',player.sanity<40&&player.sanity>=20);
   dom.canvas.classList.toggle('insane2',player.sanity<20);
+  updateCompass();
 }
 (function makeGrain(){
   const c=document.createElement('canvas'); c.width=c.height=128;
@@ -1389,9 +1753,18 @@ function updateEvents(dt){
   if(eventT<=0){
     eventT=rand(16,34);
     const r=Math.random();
-    if(r<0.3){ AudioSys.bang(); addShake(0.15); }
-    else if(r<0.55) AudioSys.whisper();
-    else if(r<0.8) globalFlicker=Math.max(globalFlicker,1.0);
+    if(r<0.25){ AudioSys.bang(); addShake(0.15); }
+    else if(r<0.45) AudioSys.whisper();
+    else if(r<0.6) globalFlicker=Math.max(globalFlicker,1.0);
+    else if(r<0.75){
+      /* лампа лопается */
+      const alive=lamps.filter(l=>!l.dead&&l.mode!=='flicker');
+      if(alive.length){
+        const l=alive[randi(0,alive.length-1)];
+        l.dead=true; l.light.intensity=0; l.bulb.material.color.set(0x0c0c0c);
+        AudioSys.pop(); addShake(0.08);
+      }
+    }
     else for(let i=0;i<4;i++) setTimeout(()=>AudioSys.footstep(false,false),i*380);
   }
   if(enemy.active){
@@ -1400,10 +1773,19 @@ function updateEvents(dt){
       hbT-=dt;
       if(hbT<=0){ AudioSys.heartbeat(clamp(1-d/14,0.2,1)); hbT=lerp(0.5,1.3,d/14); }
     }
-    /* Потап предупреждает */
     if(bearOwned){
       bearWhisperT-=dt;
-      if(d<16&&bearWhisperT<=0){ bearWhisperT=rand(8,13); bearWhisper(); }
+      const cd=SAVE.up.bear>0?rand(4.5,7):rand(8,13);
+      if(d<16&&bearWhisperT<=0){ bearWhisperT=cd; bearWhisper(); }
+      if((!enemy.active||d>18)){
+        bearIdleT-=dt;
+        if(bearIdleT<=0){
+          bearIdleT=rand(35,55);
+          AudioSys.bearVoice();
+          toast('🧸 '+BEAR_LINES[randi(0,BEAR_LINES.length-1)],3.5,'bear');
+          player.sanity=clamp(player.sanity+3,0,100);
+        }
+      }
     }
   }
   if(player.sanity<32){
@@ -1416,13 +1798,27 @@ function updateEvents(dt){
    СМЕРТЬ / ПОБЕДА / ПАУЗА / СТАРТ
    ================================================================ */
 function triggerDeath(){
-  if(state!=='PLAYING') return;
+  if(state!=='PLAYING'||player.hidden) return;
+  /* ВТОРОЕ ДЫХАНИЕ */
+  if(SAVE.up.wind>0&&!secondWindUsed){
+    secondWindUsed=true;
+    dom.windBadge.style.display='none';
+    AudioSys.gasp(); AudioSys.bang();
+    addShake(0.45);
+    dom.redFlash.style.opacity=0.45;
+    setTimeout(()=>{ dom.redFlash.style.opacity=0; },400);
+    const cell=randomFloorCell(16,50,player.x,player.z)||exitCell;
+    const c=cellCenter(cell.x,cell.y);
+    enemy.x=c.x; enemy.z=c.z; enemy.state='WANDER'; enemy.path=[]; enemy.loseT=0;
+    toast('💨 ВТОРОЕ ДЫХАНИЕ! Вы вырвались из лап и отшвырнули ЕГО!',5,'ach');
+    return;
+  }
   state='JUMPSCARE'; jumpT=0; jumpShown=false;
   closeNote();
   AudioSys.scream();
   AudioSys.setStatic(0.22);
   dom.redFlash.style.opacity=0.5;
-  addStat('deaths');
+  SAVE.deaths++; addPoints(player.pages*5); persist();
   if(document.pointerLockElement) document.exitPointerLock();
 }
 function updateJumpscare(dt){
@@ -1438,11 +1834,15 @@ function updateJumpscare(dt){
     dom.redFlash.style.opacity=0;
     dom.hud.classList.add('hidden');
     const hc=DIFF.key==='hardcore'?'<br><span style="color:#d03030">ХАРДКОР НЕ ПРОЩАЕТ.</span>':'';
-    dom.deathStats.innerHTML='Сложность: '+DIFF.name+hc+'<br>Время в темноте: '+fmtTime(gameTime)+'<br>Записки: '+player.pages+'/8 · Батарейки: '+player.batteriesUsed+(bearOwned?'<br>Потап не успел вас спасти…':'');
+    const nm=DIFF.key==='nightmare'?'<br><span style="color:#b04aff">КОШМАР ЗАБИРАЕТ ВСЕХ.</span>':'';
+    dom.deathStats.innerHTML='Сложность: '+DIFF.name+hc+nm+'<br>Время в темноте: '+fmtTime(gameTime)+
+      '<br>Записки: '+player.pages+'/8 · Батарейки: '+player.batteriesUsed+
+      (runPointsEarned?'<br>Очки за забег: +'+runPointsEarned+' ✦':'')+
+      (bearOwned?'<br>Потап не успел вас спасти…':'');
     dom.death.classList.remove('hidden');
     state='DEAD';
     AudioSys.setStatic(0);
-    refreshGlobalStats();
+    renderAch(); refreshGlobalStats();
   }
 }
 function triggerWin(){
@@ -1450,17 +1850,34 @@ function triggerWin(){
   state='WIN';
   if(document.pointerLockElement) document.exitPointerLock();
   AudioSys.unlock(); AudioSys.setStatic(0);
-  addStat('wins');
-  const best=stat('best');
+  SAVE.wins++;
+  let pts=100*DIFF.mult;
+  if(dailyMode){
+    pts+=50;
+    unlockAch('daily');
+    if(SAVE.dailyDate!==todayStr()){ SAVE.dailyDate=todayStr(); SAVE.dailyDone=true; }
+  }
+  addPoints(pts);
   const t=Math.floor(gameTime);
-  if(!best||t<best) setStat('best',t);
-  if(DIFF.key==='hardcore') addStat('hcWins');
-  const extra=DIFF.key==='hardcore'?'<br><span style="color:#d03030">ВЫ ВЫЖИЛИ НА ХАРДКОРЕ. ЛЕГЕНДА.</span>':'';
+  if(!SAVE.best||t<SAVE.best) SAVE.best=t;
+  if(DIFF.key==='hardcore'){ SAVE.hcWins++; unlockAch('hc'); }
+  if(DIFF.key==='nightmare'){ SAVE.nmWins++; unlockAch('hc'); }
+  unlockAch('firstWin'); unlockAch('allPages');
+  if(t<360) unlockAch('speed');
+  if(!runStats.flashUsed) unlockAch('dark');
+  if(!runStats.ranUsed) unlockAch('quiet');
+  if(bearOwned) unlockAch('potap');
+  persist();
+  const extra=DIFF.key==='hardcore'?'<br><span style="color:#d03030">ВЫ ВЫЖИЛИ НА ХАРДКОРЕ. ЛЕГЕНДА.</span>':''+
+    (DIFF.key==='nightmare'?'<br><span style="color:#b04aff">КОШМАР ПОВЕРЖЕН. ВЫ — МИФ.</span>':'');
   const bearMsg=bearOwned?'<br>Потап выбрался вместе с вами. Он смотрит на солнце впервые за 40 лет.':'';
-  dom.winStats.innerHTML='Сложность: '+DIFF.name+extra+'<br>Время побега: '+fmtTime(gameTime)+' (рекорд: '+fmtTime(stat('best'))+')<br>Рассудок: '+Math.round(player.sanity)+'% · Батареек: '+player.batteriesUsed+bearMsg;
+  dom.winStats.innerHTML='Сложность: '+DIFF.name+(dailyMode?' · ИСПЫТАНИЕ ДНЯ':'')+extra+
+    '<br>Время побега: '+fmtTime(gameTime)+(SAVE.best?' (рекорд: '+fmtTime(SAVE.best)+')':'')+
+    '<br>Рассудок: '+Math.round(player.sanity)+'% · Шкафов: '+runStats.hides+
+    '<br>Очки за забег: +'+runPointsEarned+' ✦'+bearMsg;
   dom.hud.classList.add('hidden');
   dom.win.classList.remove('hidden');
-  refreshGlobalStats();
+  renderAch(); refreshGlobalStats();
 }
 function pauseGame(){
   if(state!=='PLAYING') return;
@@ -1480,47 +1897,80 @@ function requestLock(){
     if(p&&p.catch) p.catch(()=>toast('Кликните по экрану, чтобы захватить мышь'));
   }catch(e){}
 }
-function startGame(){
+function startGame(daily){
+  dailyMode=!!daily;
+  runSeed=dailyMode?todayStr():null;
   AudioSys.init(); AudioSys.resume();
-  buildScene();
+  buildScene(runSeed);
   gameTime=0; shakeMag=0; globalFlicker=0; hbT=0; eventT=20; hallT=6; exitMsgCd=0;
+  runPointsEarned=0;
+  runStats={flashUsed:false,ranUsed:false,hides:0};
+  SAVE.runs++; if(SAVE.runs>=10) unlockAch('veteran'); persist();
   dom.menu.classList.add('hidden');
   dom.hud.classList.remove('hidden');
-  dom.diffLabel.textContent=DIFF.name;
+  dom.diffLabel.textContent=DIFF.name+(dailyMode?' · ИСПЫТАНИЕ':'');
   updateObjective();
   state='PLAYING';
   if(!isTouch) requestLock();
-  setTimeout(()=>toast('Объект «Заря», уровень ‑9. Сложность: '+DIFF.name+'.',4),600);
-  setTimeout(()=>toast('Найдите 8 страниц доклада — дверь наверх откроется.',5),4800);
+  setTimeout(()=>toast('Объект «Заря», уровень ‑9. Сложность: '+DIFF.name+(dailyMode?' · ИСПЫТАНИЕ ДНЯ':'')+'.',4),600);
+  setTimeout(()=>toast('Найдите 8 страниц. Шкафы спасают. Растяжки — нет.',5),4800);
   setTimeout(()=>toast('Оно слышит бег. Оно идёт на свет.',5),9600);
-  if(DIFF.key==='hardcore') setTimeout(()=>toast('ХАРДКОР: оно проснётся почти сразу. Удачи.',5,'bear'),13500);
-  if(isTouch&&innerHeight>innerWidth) setTimeout(()=>toast('Совет: поверните телефон горизонтально.',5),DIFF.key==='hardcore'?17000:13500);
+  if(DIFF.spawnTime<=8) setTimeout(()=>toast('ОНО ПРОСНУЛОСЬ ПЕРВЫМ. Удачи.',5,'ach'),13500);
+  if(isTouch&&innerHeight>innerWidth) setTimeout(()=>toast('Совет: поверните телефон горизонтально.',5),16500);
 }
 
 /* ================================================================
-   ВЫБОР СЛОЖНОСТИ
+   МЕНЮ · ВКЛАДКИ · СЛОЖНОСТИ
    ================================================================ */
+document.querySelectorAll('.tabBtn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.tabBtn').forEach(x=>x.classList.remove('sel'));
+    b.classList.add('sel');
+    const t=b.dataset.tab;
+    $('tabPlay').classList.toggle('hidden',t!=='play');
+    $('tabShop').classList.toggle('hidden',t!=='shop');
+    $('tabAch').classList.toggle('hidden',t!=='ach');
+    if(t==='shop') renderShop();
+    if(t==='ach') renderAch();
+    AudioSys.init(); AudioSys.click();
+  });
+});
+function refreshNightmareCard(){
+  const card=document.querySelector('.diffCard[data-d="nightmare"]');
+  const unlocked=SAVE.hcWins>0;
+  card.classList.toggle('locked',!unlocked);
+  card.querySelector('.dName').textContent=unlocked?'КОШМАР':'🔒 КОШМАР';
+  card.querySelector('.dDesc').textContent=unlocked?'2 батарейки. Оно зрячее. Туман красный. ×3 очков.':'Сбегите на Хардкоре, чтобы открыть.';
+}
+function refreshDailyBtn(){
+  const done=SAVE.dailyDate===todayStr()&&SAVE.dailyDone;
+  $('btnDaily').textContent=done?'ИСПЫТАНИЕ ДНЯ ✓':'ИСПЫТАНИЕ ДНЯ (+50 ✦)';
+  $('dailyInfo').textContent='СЕГОДНЯ: СЕКТОР «ЗАРА‑'+todayStr()+'» · ОДИНАКОВАЯ КАРТА ДЛЯ ВСЕХ'+(done?' · ПРОЙДЕНО':'');
+}
 document.querySelectorAll('.diffCard').forEach(card=>{
   card.addEventListener('click',()=>{
+    const d=card.dataset.d;
+    if(d==='nightmare'&&SAVE.hcWins<=0){
+      AudioSys.init(); AudioSys.click();
+      toast('🔒 КОШМАР заперт. Сбегите на Хардкоре.',3.5);
+      return;
+    }
     document.querySelectorAll('.diffCard').forEach(c=>c.classList.remove('sel'));
     card.classList.add('sel');
-    DIFF=DIFFS[card.dataset.d];
+    DIFF=DIFFS[d];
     AudioSys.init(); AudioSys.click();
   });
 });
 
 /* ================================================================
-   ВВОД · клавиатура и мышь
+   ВВОД · КЛАВИАТУРА И МЫШЬ
    ================================================================ */
 document.addEventListener('keydown',e=>{
   keys[e.code]=true;
   if(state!=='PLAYING') return;
   if(e.code==='KeyF') setFlash(!player.flashOn);
   if(e.code==='KeyC') player.crouch=!player.crouch;
-  if(e.code==='KeyE'){
-    if(reading.active) closeNote();
-    else useInteract();
-  }
+  if(e.code==='KeyE') doInteract();
 });
 document.addEventListener('keyup',e=>{ keys[e.code]=false; });
 document.addEventListener('mousemove',e=>{
@@ -1547,7 +1997,7 @@ window.addEventListener('resize',()=>{
 window.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ================================================================
-   ВВОД · сенсорный экран
+   ВВОД · СЕНСОРНЫЙ ЭКРАН
    ================================================================ */
 let joyId=null, lookId=null, joyStartX=0, joyStartY=0, lastLookX=0, lastLookY=0;
 
@@ -1612,15 +2062,16 @@ function bindHold(el,down,up){
   el.addEventListener('touchcancel',e=>{ if(up)up(); },{passive:true});
 }
 if(isTouch){
-  bindTap($('btnInteractT'),()=>{ if(state!=='PLAYING')return; if(reading.active) closeNote(); else useInteract(); });
+  bindTap($('btnInteractT'),()=>{ if(state==='PLAYING') doInteract(); });
   bindTap($('btnFlashT'),()=>{ if(state==='PLAYING') setFlash(!player.flashOn); });
   bindTap($('btnCrouchT'),()=>{ if(state!=='PLAYING')return; player.crouch=!player.crouch; dom.btnCrouchT.classList.toggle('activeState',player.crouch); });
   bindHold($('btnSprint'),()=>{ sprintHeld=true; },()=>{ sprintHeld=false; });
   bindTap($('btnPauseT'),()=>{ if(state==='PLAYING') pauseGame(); });
 }
 
-/* ---------------- кнопки меню ---------------- */
-$('btnStart').addEventListener('click',startGame);
+/* ---------------- КНОПКИ ---------------- */
+$('btnStart').addEventListener('click',()=>startGame(false));
+$('btnDaily').addEventListener('click',()=>startGame(true));
 $('btnHow').addEventListener('click',()=>$('howto').classList.toggle('hidden'));
 $('btnResume').addEventListener('click',resumeGame);
 $('btnRestartP').addEventListener('click',()=>location.reload());
@@ -1635,7 +2086,7 @@ if(isTouch) $('shadowsChk').checked=false;
 $('shadowsChk').addEventListener('change',e=>{ SETTINGS.shadows=e.target.checked; if(flash) flash.castShadow=SETTINGS.shadows; });
 
 /* ================================================================
-   ГЛАВНЫЙ ЦИКЛ
+   ЦИКЛ
    ================================================================ */
 let last=performance.now();
 function loop(now){
@@ -1653,6 +2104,7 @@ function loop(now){
     animatePickups(t);
     updateDoors(dt);
     updateExit(dt);
+    if(!player.hidden) updateTraps();
     updateInteract();
     updateEnemy(dt);
     updateLamps(dt);
@@ -1674,7 +2126,11 @@ function loop(now){
    ================================================================ */
 buildTextures();
 initRenderer();
-buildScene();
+buildScene(null);
+refreshPointsUI();
+refreshGlobalStats();
+refreshNightmareCard();
+refreshDailyBtn();
 requestAnimationFrame(loop);
 </script>
 </body>
